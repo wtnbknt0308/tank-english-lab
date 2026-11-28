@@ -17,3 +17,4 @@
 | 学活36ヶ月ロードマップ / 季節 / 行事指導 | `ROADMAP` / `SEASONS` / `EVENTS` |
 
 記事は `#post/記事ID` のURLで直接リンクできます（SNSでのシェア用）。
+- デザインのルール（色・文字・線・影・部品）は `DESIGN_SYSTEM.md` を参照
