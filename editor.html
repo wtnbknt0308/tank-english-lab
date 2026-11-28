@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>記事入力フォーム | Tank's English Lab</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 6C25 6 6 23 6 45c0 13 7 24 18 31l-4 18 19-12c4 1 7 1 11 1 25 0 44-17 44-38S75 6 50 6z' fill='%231b2a4a'/><text x='50' y='60' font-size='44' text-anchor='middle' fill='%23ffcf3f' font-family='sans-serif' font-weight='bold'>T</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  /* Editor-only — uses design tokens from style.css */
+  .ed { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-6); align-items: start; padding: var(--s-7) 0 var(--s-9); }
+  .panel { background: var(--c-surface); border: var(--border); border-radius: var(--r-md); box-shadow: var(--shadow); padding: var(--s-5); }
+  .panel + .panel { margin-top: var(--s-5); }
+  .panel h2 { font-family: var(--f-head); font-weight: 400; font-size: var(--fs-lg); margin: 0 0 var(--s-4); }
+  .field { display: grid; gap: var(--s-1); margin-bottom: var(--s-4); }
+  .field label { font-weight: 700; font-size: var(--fs-sm); }
+  .field .hint { font-size: var(--fs-xs); color: var(--c-ink-sub); }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-3); }
+  input, select, textarea { width: 100%; padding: var(--s-2) var(--s-3); border: var(--border); border-radius: var(--r-sm); background: var(--c-surface); font: inherit; color: inherit; }
+  textarea { resize: vertical; line-height: var(--lh-body); }
+  #body { min-height: 320px; font-size: var(--fs-sm); }
+  .err { color: var(--c-strong); font-size: var(--fs-xs); font-weight: 700; min-height: 1em; }
+  .cheat { font-size: var(--fs-xs); background: var(--c-bg); border: var(--border); border-radius: var(--r-sm); padding: var(--s-3); margin: 0; }
+  .cheat code { font-weight: 700; }
+  .cheat td { padding: 2px var(--s-2) 2px 0; vertical-align: top; }
+  .tools { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-2); }
+  .tools button { border: var(--border); background: var(--c-surface); border-radius: var(--r-pill); padding: 0 var(--s-3); font-size: var(--fs-xs); font-weight: 700; }
+  .tools button:hover { background: var(--c-accent); }
+  .side { position: sticky; top: calc(var(--header-h) + var(--s-4)); }
+  .preview-card { pointer-events: none; margin-bottom: var(--s-4); }
+  .preview-body { border-top: var(--border); padding-top: var(--s-4); }
+  #out { min-height: 200px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--fs-xs); background: var(--c-bg); white-space: pre; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-3); }
+  .btn-sm { padding: var(--s-2) var(--s-4); font-size: var(--fs-sm); }
+  .btn-accent { background: var(--c-accent); }
+  .steps { margin: 0; padding-left: 1.4em; font-size: var(--fs-sm); }
+  .steps code { background: var(--c-bg); padding: 0 var(--s-1); border-radius: var(--s-1); }
+  .toast { position: fixed; left: 50%; bottom: var(--s-6); transform: translateX(-50%); background: var(--c-ink); color: var(--c-surface); padding: var(--s-2) var(--s-5); border-radius: var(--r-pill); font-weight: 700; opacity: 0; transition: opacity var(--dur); pointer-events: none; }
+  .toast.show { opacity: 1; }
+  @media (max-width: 900px) { .ed { grid-template-columns: 1fr; } .side { position: static; } }
+  @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="index.html" class="logo"><span class="logo-mark">T</span><span>Tank's <b>English Lab</b></span></a>
+    <nav class="nav" style="display:flex"><a href="index.html">← サイトへ戻る</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="section-head" style="margin: var(--s-7) 0 0">
+    <h2><span class="en">Editor</span><span class="nb">記事入力</span><span class="nb">フォーム</span></h2>
+    <p>入力すると右側にプレビューと「貼り付け用コード」ができます。入力内容はこのブラウザに自動保存されます。</p>
+  </div>
+
+  <div class="ed">
+    <!-- FORM -->
+    <form id="form" autocomplete="off" onsubmit="return false">
+      <div class="panel">
+        <h2>① 基本情報</h2>
+        <div class="row">
+          <div class="field"><label for="cat">カテゴリ</label><select id="cat"></select></div>
+          <div class="field"><label for="grade">学年</label>
+            <select id="grade"><option>中1</option><option>中2</option><option>中3</option><option>全学年</option></select></div>
+          <div class="field"><label for="date">日付</label><input type="date" id="date"></div>
+        </div>
+        <div class="field"><label for="title">タイトル</label><input id="title" maxlength="80" placeholder="例：比較級の導入 ― 「先生 vs ALT」身長対決"></div>
+        <div class="field"><label for="summary">要約 <span class="hint">（一覧に出る1〜2行）</span></label><textarea id="summary" rows="2" maxlength="140" placeholder="例：写真を並べて taller を自然に引き出す導入。"></textarea></div>
+        <div class="field"><label for="tags">タグ <span class="hint">（「、」かスペース区切り）</span></label><input id="tags" placeholder="例：比較級、導入、ALT"></div>
+        <div class="field"><label for="id">記事ID <span class="hint">（自動。URL「#post/ID」になります）</span></label><input id="id" pattern="[a-z0-9-]+"><span class="err" id="idErr"></span></div>
+      </div>
+
+      <div class="panel">
+        <h2>② 本文</h2>
+        <div class="tools" id="tools">
+          <button type="button" data-ins="## ">見出し</button>
+          <button type="button" data-ins="- ">箇条書き</button>
+          <button type="button" data-ins="1. ">番号</button>
+          <button type="button" data-wrap="**">太字</button>
+          <button type="button" data-ins="> ">プロンプト枠</button>
+          <button type="button" id="tplBtn">テンプレを入れる</button>
+        </div>
+        <div class="field"><textarea id="body" placeholder="## ねらい&#10;比較級を意味のある文脈で気づかせる。&#10;&#10;## 流れ&#10;1. Small Talk（5分）&#10;2. 写真提示（10分）&#10;&#10;## うまくいったこと&#10;- 生徒にルールを言語化させた"></textarea></div>
+        <table class="cheat"><tbody>
+          <tr><td><code>## 見出し</code></td><td>小見出し（赤字）</td></tr>
+          <tr><td><code>- 項目</code></td><td>箇条書き</td></tr>
+          <tr><td><code>1. 項目</code></td><td>番号付きリスト</td></tr>
+          <tr><td><code>**太字**</code></td><td>太字</td></tr>
+          <tr><td><code>&gt; 文</code></td><td>プロンプトなどの枠</td></tr>
+          <tr><td>空行</td><td>段落の区切り</td></tr>
+        </tbody></table>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-sm" id="clearBtn">🗑 入力をすべて消す</button>
+      </div>
+    </form>
+
+    <!-- PREVIEW + OUTPUT -->
+    <div class="side">
+      <div class="panel">
+        <h2>③ プレビュー</h2>
+        <div id="cardPreview"></div>
+        <div class="preview-body prose" id="bodyPreview"></div>
+      </div>
+
+      <div class="panel">
+        <h2>④ 貼り付け用コード</h2>
+        <textarea id="out" readonly rows="10" aria-label="貼り付け用コード"></textarea>
+        <div class="actions">
+          <button type="button" class="btn btn-accent btn-sm" id="copyBtn">📋 コードをコピー</button>
+          <a class="btn btn-sm" id="ghBtn" target="_blank" rel="noopener" href="https://github.com/wtnbknt0308/tank-english-lab/edit/main/assets/js/data.js">✏️ GitHubで data.js を開く</a>
+        </div>
+        <h2 style="margin-top: var(--s-5)">貼り付け方</h2>
+        <ol class="steps">
+          <li>「コードをコピー」を押す</li>
+          <li>「GitHubで data.js を開く」を押す</li>
+          <li><code>const POSTS = [</code> の<b>すぐ下の行</b>に貼り付ける</li>
+          <li>「Commit changes」を押す → 数分でサイトに反映</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="assets/js/data.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const F = ["cat", "grade", "date", "title", "summary", "tags", "id", "body"];
+  const KEY = "tel-editor-draft";
+  const PREFIX = { log: "log", plan: "plan", activity: "act", ai: "ai", guidance: "gd" };
+  const existingIds = new Set(POSTS.map((p) => p.id));
+  let idTouched = false;
+
+  $("cat").innerHTML = Object.entries(CATEGORIES).map(([k, c]) => `<option value="${k}">${c.icon} ${c.label}</option>`).join("");
+
+  /* ---------- Markdown-lite → HTML ---------- */
+  const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  function toHtml(src) {
+    const out = []; let list = null, para = [], quote = [];
+    const flushPara = () => { if (para.length) { out.push(`<p>${para.map(inline).join("<br>")}</p>`); para = []; } };
+    const flushList = () => { if (list) { out.push(`<${list.tag}>${list.items.map((i) => `<li>${inline(i)}</li>`).join("")}</${list.tag}>`); list = null; } };
+    const flushQuote = () => { if (quote.length) { out.push(`<p><code>${quote.map(inline).join("<br>")}</code></p>`); quote = []; } };
+    const flushAll = () => { flushPara(); flushList(); flushQuote(); };
+    for (const raw of src.replace(/\r/g, "").split("\n")) {
+      const line = raw.trimEnd();
+      let m;
+      if (!line.trim()) { flushAll(); continue; }
+      if ((m = line.match(/^#{1,4}\s+(.*)/))) { flushAll(); out.push(`<h4>${inline(m[1])}</h4>`); continue; }
+      if ((m = line.match(/^\s*[-・*]\s+(.*)/))) { flushPara(); flushQuote(); if (list?.tag !== "ul") { flushList(); list = { tag: "ul", items: [] }; } list.items.push(m[1]); continue; }
+      if ((m = line.match(/^\s*\d+[.)．]\s*(.*)/))) { flushPara(); flushQuote(); if (list?.tag !== "ol") { flushList(); list = { tag: "ol", items: [] }; } list.items.push(m[1]); continue; }
+      if ((m = line.match(/^>\s?(.*)/))) { flushPara(); flushList(); quote.push(m[1]); continue; }
+      flushList(); flushQuote(); para.push(line.trim());
+    }
+    flushAll();
+    return out.join("\n");
+  }
+
+  /* ---------- Helpers ---------- */
+  const tagsOf = () => $("tags").value.split(/[、,，\s]+/).map((t) => t.replace(/^#/, "").trim()).filter(Boolean);
+  function autoId() {
+    const pre = PREFIX[$("cat").value] || "post";
+    const d = ($("date").value || "").replaceAll("-", "");
+    let n = 1, id;
+    do { id = `${pre}-${d}${n > 1 ? "-" + n : ""}`; n++; } while (existingIds.has(id));
+    return id;
+  }
+  const tpl = {
+    log: "## ねらい\n\n\n## 流れ\n1. \n2. \n3. \n\n## うまくいったこと\n- \n\n## 次回への改善\n- \n\n## 意見をください\n",
+    plan: "## 単元のゴール（CAN-DO）\n\n\n## 評価規準\n- 知識・技能：\n- 思考・判断・表現：\n- 主体的に学習に取り組む態度：\n\n## 時間配分\n1. \n2. \n3. \n",
+    activity: "## 準備\n\n\n## 手順\n1. \n2. \n3. \n\n## ポイント\n- \n",
+    ai: "## 使ったプロンプト\n> \n\n## 使い方\n- \n\n## 注意点\n個人情報は入力しない。出力は必ず教師がチェック。\n",
+    guidance: "## 場面\n\n\n## 対応のステップ\n1. \n2. \n3. \n\n## ふり返り\n- \n",
+  };
+
+  /* ---------- Render ---------- */
+  function render() {
+    if (!idTouched) $("id").value = autoId();
+    const id = $("id").value.trim();
+    const idOk = /^[a-z0-9-]+$/.test(id);
+    $("idErr").textContent = !idOk ? "半角英小文字・数字・ハイフンのみ使えます" : existingIds.has(id) ? "このIDはすでに使われています" : "";
+
+    const c = CATEGORIES[$("cat").value];
+    const title = $("title").value.trim() || "（タイトル未入力）";
+    const summary = $("summary").value.trim() || "（要約未入力）";
+    const date = $("date").value || "";
+    const tags = tagsOf();
+    const bodyHtml = toHtml($("body").value);
+
+    $("cardPreview").innerHTML = `
+      <div class="post-card preview-card cat-${$("cat").value}">
+        <span class="post-meta"><span class="badge">${c.icon} ${esc(c.label)}</span><span>${esc($("grade").value)}</span><time>${date.replaceAll("-", ".")}</time></span>
+        <span class="post-title">${esc(title)}</span>
+        <span class="post-summary">${esc(summary)}</span>
+        <span class="tags">${tags.map((t) => `<span>#${esc(t)}</span>`).join("")}</span>
+      </div>`;
+    $("bodyPreview").innerHTML = bodyHtml || '<p class="small">本文を入力するとここに表示されます。</p>';
+
+    const tl = (s) => s.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${");
+    const indented = bodyHtml.split("\n").map((l) => "      " + l).join("\n");
+    $("out").value =
+`  {
+    id: ${JSON.stringify(id)}, cat: ${JSON.stringify($("cat").value)}, grade: ${JSON.stringify($("grade").value)}, date: ${JSON.stringify(date)},
+    title: ${JSON.stringify($("title").value.trim())},
+    summary: ${JSON.stringify($("summary").value.trim())},
+    tags: ${JSON.stringify(tags)},
+    body: \`
+${tl(indented)}\`
+  },
+`;
+    save();
+  }
+
+  /* ---------- Draft storage ---------- */
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ ...Object.fromEntries(F.map((f) => [f, $(f).value])), idTouched })); } catch (e) {}
+  }
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (d) { F.forEach((f) => { if (d[f] != null) $(f).value = d[f]; }); idTouched = !!d.idTouched; }
+    } catch (e) {}
+    if (!$("date").value) $("date").value = new Date().toLocaleDateString("sv-SE");
+  }
+
+  /* ---------- Events ---------- */
+  F.forEach((f) => $(f).addEventListener("input", render));
+  $("cat").addEventListener("change", render);
+  $("id").addEventListener("input", () => { idTouched = $("id").value.trim() !== ""; });
+
+  const body = $("body");
+  function insertAtLine(prefix) {
+    const s = body.selectionStart, v = body.value, ls = v.lastIndexOf("\n", s - 1) + 1;
+    body.value = v.slice(0, ls) + prefix + v.slice(ls);
+    body.focus(); body.selectionStart = body.selectionEnd = s + prefix.length; render();
+  }
+  function wrapSel(mark) {
+    const s = body.selectionStart, e = body.selectionEnd, v = body.value, sel = v.slice(s, e) || "太字にする文字";
+    body.value = v.slice(0, s) + mark + sel + mark + v.slice(e);
+    body.focus(); body.selectionStart = s + mark.length; body.selectionEnd = s + mark.length + sel.length; render();
+  }
+  $("tools").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.ins) insertAtLine(b.dataset.ins);
+    else if (b.dataset.wrap) wrapSel(b.dataset.wrap);
+  });
+  $("tplBtn").addEventListener("click", () => {
+    if (body.value.trim() && !confirm("本文をテンプレートで置き換えますか？")) return;
+    body.value = tpl[$("cat").value] || ""; render(); body.focus();
+  });
+
+  const toast = (msg) => { const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1800); };
+  $("copyBtn").addEventListener("click", async () => {
+    if (!$("title").value.trim()) return toast("タイトルを入力してください");
+    if ($("idErr").textContent) return toast("記事IDを確認してください");
+    try { await navigator.clipboard.writeText($("out").value); }
+    catch (e) { $("out").select(); document.execCommand("copy"); }
+    toast("コピーしました！data.js に貼り付けてください");
+  });
+  $("clearBtn").addEventListener("click", () => {
+    if (!confirm("入力内容をすべて消しますか？")) return;
+    ["title", "summary", "tags", "id", "body"].forEach((f) => ($(f).value = ""));
+    idTouched = false; $("date").value = new Date().toLocaleDateString("sv-SE"); render();
+  });
+
+  load(); render();
+})();
+</script>
+</body>
+</html>

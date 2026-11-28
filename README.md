@@ -6,6 +6,10 @@
 ## 公開方法（GitHub Pages）
 リポジトリの Settings → Pages → Branch を選んで `/ (root)` を指定 → 保存。
 
+## 記事の書き方（おすすめ）
+`editor.html`（例：`https://<ユーザー名>.github.io/tank-english-lab/editor.html`）を開き、フォームに入力 →「コードをコピー」→ `assets/js/data.js` の `const POSTS = [` のすぐ下に貼り付け → Commit。
+本文は `## 見出し` `- 箇条書き` `1. 番号` `**太字**` `> プロンプト枠` で書けます。下書きはブラウザに自動保存されます。
+
 ## 更新方法
 中身はすべて `assets/js/data.js` にまとまっています。
 
