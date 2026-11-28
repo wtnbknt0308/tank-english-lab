@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tank's English Lab | 英語教育・学級経営・AI活用</title>
+<meta name="description" content="中学校英語教師Tankの授業ログ、指導案、活動アイデア、自作アプリ、AI活用、生徒指導、学活ロードマップを公開しています。">
+<meta property="og:title" content="Tank's English Lab">
+<meta property="og:description" content="授業ログ・指導案・自作アプリ・AI活用・学活ロードマップ。LINEオープンチャット「教師のためのAIラボ」で一緒に学びましょう。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="#top" class="logo"><span class="logo-mark">T</span><span>Tank's <b>English Lab</b></span></a>
+    <button class="menu-btn" aria-label="メニュー" aria-expanded="false">☰</button>
+    <nav class="nav">
+      <a href="#posts">記事</a>
+      <a href="#apps">アプリ</a>
+      <a href="#homeroom">学活</a>
+      <a href="#about">About</a>
+      <a href="#line" class="nav-line">LINEで交流</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div>
+        <p class="eyebrow">For teachers, by a teacher.</p>
+        <h1>教室の<span class="hl">「うまくいった」</span>を、<br>みんなの財産に。</h1>
+        <p class="lead">中学校英語教師 Tank の実験室。授業ログ・指導案・活動アイデア・自作アプリ・AI活用・生徒指導、そして中学3年間36ヶ月の学活ロードマップを公開しています。</p>
+        <div class="hero-cta">
+          <a href="#line" class="btn btn-line">💬 オープンチャットに参加</a>
+          <a href="#posts" class="btn btn-ghost">記事を読む →</a>
+        </div>
+      </div>
+      <div class="hero-card" aria-hidden="true">
+        <div class="note">
+          <p class="note-date">Today's Lab Note</p>
+          <p class="note-line">✔ Small Talk 3min</p>
+          <p class="note-line">✔ AIで本文を3レベルに</p>
+          <p class="note-line">✔ 学活：行事後の振り返り</p>
+          <p class="note-line muted">□ 明日の指導案…</p>
+          <span class="stamp">LAB</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORY TILES -->
+  <section class="wrap tiles" id="tiles"></section>
+
+  <!-- POSTS -->
+  <section class="section" id="posts">
+    <div class="wrap">
+      <div class="section-head">
+        <h2><span class="en">Lab Notes</span>記事</h2>
+        <p>授業ログ・指導案・活動・AI活用・生徒指導の記録です。</p>
+      </div>
+      <div class="filters" role="tablist" id="filters"></div>
+      <div class="search-row">
+        <input type="search" id="search" placeholder="キーワードで検索（例：比較級、AI、面談）" aria-label="記事を検索">
+      </div>
+      <div class="post-grid" id="postGrid"></div>
+      <p class="empty" id="empty" hidden>該当する記事がありません。</p>
+    </div>
+  </section>
+
+  <!-- LINE CTA (mid) -->
+  <section class="line-band">
+    <div class="wrap line-band-inner">
+      <p>💡 記事の感想・質問・「うちではこうしてる！」は、オープンチャット<b>「教師のためのAIラボ」</b>でお待ちしています。</p>
+      <a class="btn btn-line js-line" href="#">参加する</a>
+    </div>
+  </section>
+
+  <!-- APPS -->
+  <section class="section alt" id="apps">
+    <div class="wrap">
+      <div class="section-head">
+        <h2><span class="en">Apps</span>自作アプリ</h2>
+        <p>授業で実際に使っているWebアプリ。ブラウザだけで動きます。自由にお使いください。</p>
+      </div>
+      <div class="app-grid" id="appGrid"></div>
+    </div>
+  </section>
+
+  <!-- HOMEROOM -->
+  <section class="section" id="homeroom">
+    <div class="wrap">
+      <div class="section-head">
+        <h2><span class="en">Homeroom Roadmap</span>学活・学級経営</h2>
+        <p>中学校3年間＝36ヶ月。その月に意識すべき事、季節ごとのポイント、行事の事前・直前・事後指導をまとめました。</p>
+      </div>
+
+      <h3 class="sub">📅 36ヶ月ロードマップ</h3>
+      <div class="year-tabs" id="yearTabs" role="tablist"></div>
+      <p class="year-motto" id="yearMotto"></p>
+      <div class="month-strip" id="monthStrip" role="tablist"></div>
+      <article class="month-detail" id="monthDetail" aria-live="polite"></article>
+
+      <h3 class="sub">🍃 季節ごとに意識すること</h3>
+      <div class="season-grid" id="seasonGrid"></div>
+
+      <h3 class="sub">🎪 行事の 事前・直前・事後 指導</h3>
+      <div class="event-list" id="eventList"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section alt" id="about">
+    <div class="wrap about">
+      <div class="avatar" aria-hidden="true">🧑‍🏫</div>
+      <div>
+        <div class="section-head left">
+          <h2><span class="en">About</span>Tank について</h2>
+        </div>
+        <p>中学校で英語を教えています。「生徒が英語を使いたくなる授業」と「安心できる学級」の両立をテーマに、日々の実践を記録・公開しています。</p>
+        <p>授業で使うアプリは自作。生成AIは<b>先生の時間を生み出し、生徒と向き合う時間を増やすための道具</b>として活用しています。</p>
+        <p class="small">※ 掲載している実践は個人の記録です。生徒の個人情報は掲載していません。勤務校・自治体のルールに合わせてご活用ください。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LINE BIG CTA -->
+  <section class="section" id="line">
+    <div class="wrap">
+      <div class="line-card">
+        <div class="line-card-text">
+          <p class="eyebrow light">LINE OpenChat</p>
+          <h2>教師のためのAIラボ</h2>
+          <p>AIを授業や校務にどう生かす？ 全国の先生と気軽にアイデアを交換できるオープンチャットです。</p>
+          <ul class="checks">
+            <li>匿名（ニックネーム）で参加OK</li>
+            <li>プロンプト・実践例・アプリ情報をシェア</li>
+            <li>見るだけ参加も大歓迎</li>
+            <li>校種・教科を問わずどなたでも</li>
+          </ul>
+          <a class="btn btn-white js-line" href="#">💬 オープンチャットに参加する</a>
+        </div>
+        <div class="line-card-art" aria-hidden="true">
+          <div class="bubble b1">このプロンプト便利！</div>
+          <div class="bubble b2 me">所見の下書きに使ってます</div>
+          <div class="bubble b3">アプリ使わせてもらいました🙏</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="logo small-logo"><span class="logo-mark">T</span><span>Tank's <b>English Lab</b></span></p>
+    <p>© <span id="year"></span> Tank's English Lab</p>
+  </div>
+</footer>
+
+<a class="float-line js-line" href="#" aria-label="LINEオープンチャットに参加">💬<span>AIラボに参加</span></a>
+
+<!-- POST MODAL -->
+<dialog class="modal" id="postModal">
+  <button class="modal-close" aria-label="閉じる">×</button>
+  <div id="modalBody"></div>
+</dialog>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
