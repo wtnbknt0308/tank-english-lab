@@ -30,7 +30,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; letter-spacing: .02em; }
 .logo b { font-family: var(--head); font-weight: 400; }
-.logo-mark { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--accent); font-family: var(--head); font-size: 19px;
+.logo-mark { position: relative; isolation: isolate; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--accent); font-family: var(--head); font-size: 19px;
   background: radial-gradient(circle at 32% 28%, #3d5285 0%, var(--ink) 60%); box-shadow: inset -3px -4px 8px rgba(0,0,0,.25), 0 3px 8px rgba(27,42,74,.25); }
 .logo-mark::before { content: ""; position: absolute; top: 6px; left: 8px; width: 11px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.45); transform: rotate(-30deg); z-index: -1; }
 .logo-mark::after { content: ""; position: absolute; bottom: -3px; left: 3px; width: 11px; height: 11px; background: var(--ink); clip-path: polygon(0 100%, 30% 0, 100% 30%); }
