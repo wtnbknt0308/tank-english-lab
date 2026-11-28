@@ -8,8 +8,7 @@
 
 const SITE = {
   name: "Tank's English Lab",
-  // ↓↓↓ 必ず本物の招待URLに差し替えてください ↓↓↓
-  lineUrl: "https://line.me/ti/g2/REPLACE_WITH_YOUR_OPENCHAT_ID",
+  lineUrl: "https://line.me/ti/g2/vEcIU7aLEMLIM2MCHjE4Eltd7cd5tHw7HtVmhw",
   lineName: "教師のためのAIラボ",
 };
 
