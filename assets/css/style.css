@@ -30,7 +30,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .header-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; letter-spacing: .02em; }
 .logo b { font-family: var(--head); font-weight: 400; }
-.logo-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--ink); color: var(--accent); font-family: var(--head); font-size: 20px; transform: rotate(-6deg); }
+.logo-mark { position: relative; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--accent); font-family: var(--head); font-size: 19px;
+  background: radial-gradient(circle at 32% 28%, #3d5285 0%, var(--ink) 60%); box-shadow: inset -3px -4px 8px rgba(0,0,0,.25), 0 3px 8px rgba(27,42,74,.25); }
+.logo-mark::before { content: ""; position: absolute; top: 6px; left: 8px; width: 11px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.45); transform: rotate(-30deg); z-index: -1; }
+.logo-mark::after { content: ""; position: absolute; bottom: -3px; left: 3px; width: 11px; height: 11px; background: var(--ink); clip-path: polygon(0 100%, 30% 0, 100% 30%); }
+
+/* Bubble icon (round, glossy) */
+.bubble-icon { position: relative; isolation: isolate; display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #fff 0%, #fff6d6 35%, var(--accent) 100%);
+  box-shadow: inset -4px -6px 12px rgba(180,120,0,.25), inset 3px 4px 8px rgba(255,255,255,.9), 0 6px 14px -4px rgba(217,138,0,.45); }
+.bubble-icon::after { content: ""; position: absolute; top: 14%; left: 20%; width: 30%; height: 16%; border-radius: 50%; background: rgba(255,255,255,.85); transform: rotate(-30deg); z-index: -1; }
 .nav { display: flex; gap: 4px; align-items: center; }
 .nav a { text-decoration: none; padding: 8px 12px; border-radius: 999px; font-weight: 500; font-size: 15px; }
 .nav a:hover { background: var(--paper-2); }
@@ -62,11 +71,22 @@ h1 { font-family: var(--head); font-weight: 400; font-size: clamp(30px, 5.2vw, 5
 .note-line.muted { color: #9aa3b5; }
 .stamp { position: absolute; right: -14px; bottom: -14px; width: 72px; height: 72px; border-radius: 50%; border: 3px solid var(--red); color: var(--red); display: grid; place-items: center; font-family: var(--head); transform: rotate(-14deg); background: rgba(255,255,255,.85); }
 
+/* Purpose */
+.purpose { padding-top: 56px; padding-bottom: 16px; }
+.cycle { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: c; }
+.cycle li { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 28px; padding: 28px 24px 22px; text-align: center; }
+.cycle li:not(:last-child)::after { content: "→"; position: absolute; right: -18px; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--red); font-size: 20px; z-index: 1; }
+.cycle-icon { width: 72px; height: 72px; font-size: 34px; margin: 0 auto 10px; }
+.cycle b { display: block; font-family: var(--head); font-weight: 400; font-size: 20px; }
+.cycle small { color: var(--red); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: 11px; }
+.cycle p { margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); text-align: left; }
+.cycle-note { text-align: center; font-weight: 700; margin: 20px 0 0; }
+
 /* Tiles */
 .tiles { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; margin-top: 8px; margin-bottom: 24px; }
 .tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 10px; text-align: center; text-decoration: none; display: grid; gap: 2px; transition: transform .15s, box-shadow .15s; }
 .tile:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
-.tile-icon { font-size: 28px; }
+.tile-icon { font-size: 26px; width: 56px; height: 56px; margin: 0 auto 6px; }
 .tile-label { font-weight: 700; font-size: 14px; }
 .tile-en { font-size: 11px; color: var(--ink-soft); letter-spacing: .05em; }
 
@@ -109,7 +129,7 @@ h1 { font-family: var(--head); font-weight: 400; font-size: clamp(30px, 5.2vw, 5
 .app-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .app-card { position: relative; background: var(--card); border-radius: var(--radius); padding: 20px; text-decoration: none; display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); transition: transform .15s, box-shadow .15s; }
 .app-card:hover { transform: translateY(-3px) rotate(-.5deg); box-shadow: var(--shadow); }
-.app-icon { font-size: 34px; width: 56px; height: 56px; display: grid; place-items: center; background: var(--accent); border-radius: 14px; }
+.app-icon { font-size: 30px; width: 60px; height: 60px; }
 .app-for { position: absolute; top: 20px; right: 16px; font-size: 11px; font-weight: 700; color: var(--ink-soft); border: 1px solid var(--line); padding: 1px 8px; border-radius: 999px; }
 .app-name { font-weight: 700; margin-top: 6px; }
 .app-desc { font-size: 13px; color: var(--ink-soft); flex: 1; }
@@ -162,7 +182,7 @@ h1 { font-family: var(--head); font-weight: 400; font-size: clamp(30px, 5.2vw, 5
 
 /* About */
 .about { display: grid; grid-template-columns: 160px 1fr; gap: 40px; align-items: start; }
-.avatar { width: 160px; height: 160px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; font-size: 80px; box-shadow: var(--shadow); }
+.avatar { width: 160px; height: 160px; font-size: 80px; }
 .small { font-size: 13px; color: var(--ink-soft); }
 
 /* LINE card */
@@ -205,7 +225,8 @@ h1 { font-family: var(--head); font-weight: 400; font-size: clamp(30px, 5.2vw, 5
   .hero-inner { grid-template-columns: 1fr; gap: 32px; }
   .hero-card { display: none; }
   .tiles { grid-template-columns: repeat(3, 1fr); }
-  .post-grid, .phases, .line-card { grid-template-columns: 1fr; }
+  .post-grid, .phases, .line-card, .cycle { grid-template-columns: 1fr; }
+  .cycle li:not(:last-child)::after { content: "↓"; right: 50%; top: auto; bottom: -22px; transform: translateX(50%); }
   .app-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
   .app-card { padding: 14px; }
   .app-for { position: static; width: fit-content; }

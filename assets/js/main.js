@@ -25,7 +25,7 @@
   ];
   $("#tiles").innerHTML = tiles.map((t) => `
     <a class="tile" href="${t.href}" ${t.cat ? `data-cat="${t.cat}"` : ""}>
-      <span class="tile-icon">${t.icon}</span>
+      <span class="tile-icon bubble-icon">${t.icon}</span>
       <span class="tile-label">${esc(t.label)}</span>
       <span class="tile-en">${esc(t.en)}</span>
     </a>`).join("");
@@ -73,7 +73,7 @@
       <h3 class="modal-title">${esc(p.title)}</h3>
       <div class="prose">${p.body}</div>
       <p class="tags">${(p.tags || []).map((t) => `<span>#${esc(t)}</span>`).join("")}</p>
-      <div class="modal-line">この記事について話そう → <a class="js-line-m" href="${lineReady ? SITE.lineUrl : "#line"}" ${lineReady ? 'target="_blank" rel="noopener"' : ""}>💬 ${esc(SITE.lineName)}</a></div>`;
+      <div class="modal-line">この実践への意見・改善案をください → <a class="js-line-m" href="${lineReady ? SITE.lineUrl : "#line"}" ${lineReady ? 'target="_blank" rel="noopener"' : ""}>💬 ${esc(SITE.lineName)}</a></div>`;
     modal.showModal();
     history.replaceState(null, "", "#post/" + id);
   }
@@ -85,7 +85,7 @@
   /* ---------- Apps ---------- */
   $("#appGrid").innerHTML = APPS.map((a) => `
     <a class="app-card" href="${encodeURI(a.file)}" target="_blank" rel="noopener">
-      <span class="app-icon">${a.icon}</span>
+      <span class="app-icon bubble-icon">${a.icon}</span>
       <span class="app-for">${esc(a.for)}</span>
       <span class="app-name">${esc(a.name)}</span>
       <span class="app-desc">${esc(a.desc)}</span>
