@@ -4,6 +4,11 @@
 
   /* ---------- LINE links ---------- */
   const lineReady = !SITE.lineUrl.includes("REPLACE_WITH");
+
+  /* ---------- note profile links ---------- */
+  if (SITE.noteUrl) document.querySelectorAll(".js-note").forEach((a) => {
+    a.href = SITE.noteUrl; a.target = "_blank"; a.rel = "noopener"; a.hidden = false;
+  });
   document.querySelectorAll(".js-line").forEach((a) => {
     a.href = lineReady ? SITE.lineUrl : "#line";
     if (lineReady) { a.target = "_blank"; a.rel = "noopener"; }
@@ -44,12 +49,17 @@
       (!q || [p.title, p.summary, p.grade, ...(p.tags || [])].join(" ").toLowerCase().includes(q)));
     $("#postGrid").innerHTML = list.map((p) => {
       const c = CATEGORIES[p.cat];
-      return `<button class="post-card cat-${p.cat}" data-id="${p.id}">
+      const attrs = p.note
+        ? `href="${esc(p.note)}" target="_blank" rel="noopener"`
+        : `type="button" data-id="${p.id}"`;
+      const tag = p.note ? "a" : "button";
+      return `<${tag} class="post-card cat-${p.cat}" ${attrs}>
         <span class="post-meta"><span class="badge">${c.icon} ${esc(c.label)}</span><span>${esc(p.grade)}</span><time>${p.date.replaceAll("-", ".")}</time></span>
         <span class="post-title">${esc(p.title)}</span>
         <span class="post-summary">${esc(p.summary)}</span>
         <span class="tags">${(p.tags || []).map((t) => `<span>#${esc(t)}</span>`).join("")}</span>
-      </button>`;
+        <span class="post-go">${p.note ? "noteで読む・コメントする ↗" : "続きを読む →"}</span>
+      </${tag}>`;
     }).join("");
     $("#empty").hidden = list.length > 0;
   }
@@ -67,6 +77,7 @@
   const modal = $("#postModal");
   function openPost(id) {
     const p = POSTS.find((x) => x.id === id); if (!p) return;
+    if (p.note) { location.href = p.note; return; }
     const c = CATEGORIES[p.cat];
     $("#modalBody").innerHTML = `
       <p class="post-meta"><span class="badge">${c.icon} ${esc(c.label)}</span><span>${esc(p.grade)}</span><time>${p.date.replaceAll("-", ".")}</time></p>
@@ -77,7 +88,7 @@
     modal.showModal();
     history.replaceState(null, "", "#post/" + id);
   }
-  $("#postGrid").addEventListener("click", (e) => { const b = e.target.closest(".post-card"); if (b) openPost(b.dataset.id); });
+  $("#postGrid").addEventListener("click", (e) => { const b = e.target.closest(".post-card[data-id]"); if (b) openPost(b.dataset.id); });
   modal.addEventListener("click", (e) => { if (e.target === modal || e.target.closest(".modal-close") || e.target.closest(".js-line-m[href='#line']")) modal.close(); });
   modal.addEventListener("close", () => { if (location.hash.startsWith("#post/")) history.replaceState(null, "", "#posts"); });
   if (location.hash.startsWith("#post/")) openPost(location.hash.slice(6));

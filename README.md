@@ -6,9 +6,16 @@
 ## 公開方法（GitHub Pages）
 リポジトリの Settings → Pages → Branch を選んで `/ (root)` を指定 → 保存。
 
-## 記事の書き方（おすすめ）
-`editor.html`（例：`https://<ユーザー名>.github.io/tank-english-lab/editor.html`）を開き、フォームに入力 →「コードをコピー」→ `assets/js/data.js` の `const POSTS = [` のすぐ下に貼り付け → Commit。
-本文は `## 見出し` `- 箇条書き` `1. 番号` `**太字**` `> プロンプト枠` で書けます。下書きはブラウザに自動保存されます。
+## 記事の書き方（note連携・おすすめ）
+1. Notionの授業ログで書く → 意見がほしいものを note で公開
+2. `editor.html` を開き「📝 noteにリンク」を選択 → タイトル・要約・noteの記事URLを入力
+3. 「コードをコピー」→ `assets/js/data.js` の `const POSTS = [` のすぐ下に貼り付け → Commit
+→ サイトのカードを押すと note の記事が開きます（コメントは note で受け付け）。
+
+note を使わずサイトに本文を書く場合は「✍️ サイトに本文を書く」を選びます。
+本文は `## 見出し` `- 箇条書き` `1. 番号` `**太字**` `> プロンプト枠` で書けます。
+
+noteのプロフィールURLを `SITE.noteUrl` に入れると、ヘッダー・トップ・About に note へのリンクが表示されます。
 
 ## 更新方法
 中身はすべて `assets/js/data.js` にまとまっています。

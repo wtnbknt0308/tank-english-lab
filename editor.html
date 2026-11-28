@@ -39,6 +39,11 @@
   .btn-accent { background: var(--c-accent); }
   .steps { margin: 0; padding-left: 1.4em; font-size: var(--fs-sm); }
   .steps code { background: var(--c-bg); padding: 0 var(--s-1); border-radius: var(--s-1); }
+  .modes { display: grid; gap: var(--s-3); }
+  .mode { display: flex; gap: var(--s-3); align-items: flex-start; padding: var(--s-3) var(--s-4); border: var(--border); border-radius: var(--r-sm); cursor: pointer; }
+  .mode:has(input:checked) { background: var(--c-accent); box-shadow: 3px 3px 0 var(--c-ink); }
+  .mode input { width: auto; margin-top: 6px; accent-color: var(--c-ink); }
+  .mode small { display: block; font-size: var(--fs-xs); color: var(--c-ink-sub); }
   .toast { position: fixed; left: 50%; bottom: var(--s-6); transform: translateX(-50%); background: var(--c-ink); color: var(--c-surface); padding: var(--s-2) var(--s-5); border-radius: var(--r-pill); font-weight: 700; opacity: 0; transition: opacity var(--dur); pointer-events: none; }
   .toast.show { opacity: 1; }
   @media (max-width: 900px) { .ed { grid-template-columns: 1fr; } .side { position: static; } }
@@ -57,12 +62,20 @@
 <main class="wrap">
   <div class="section-head" style="margin: var(--s-7) 0 0">
     <h2><span class="en">Editor</span><span class="nb">記事入力</span><span class="nb">フォーム</span></h2>
-    <p>入力すると右側にプレビューと「貼り付け用コード」ができます。入力内容はこのブラウザに自動保存されます。</p>
+    <p>noteに公開した記事を、サイトの一覧に追加するためのフォームです。入力すると「貼り付け用コード」ができます。入力内容はこのブラウザに自動保存されます。</p>
   </div>
 
   <div class="ed">
     <!-- FORM -->
     <form id="form" autocomplete="off" onsubmit="return false">
+      <div class="panel">
+        <h2>⓪ 書き方を選ぶ</h2>
+        <div class="modes" role="radiogroup" aria-label="書き方">
+          <label class="mode"><input type="radio" name="mode" value="note" checked><span><b>📝 noteにリンク（おすすめ）</b><small>本文はnoteに書いた。タイトル・要約・URLだけ入力して1分で完了</small></span></label>
+          <label class="mode"><input type="radio" name="mode" value="body"><span><b>✍️ サイトに本文を書く</b><small>noteを使わない記事。本文もここで書く</small></span></label>
+        </div>
+      </div>
+
       <div class="panel">
         <h2>① 基本情報</h2>
         <div class="row">
@@ -73,11 +86,12 @@
         </div>
         <div class="field"><label for="title">タイトル</label><input id="title" maxlength="80" placeholder="例：比較級の導入 ― 「先生 vs ALT」身長対決"></div>
         <div class="field"><label for="summary">要約 <span class="hint">（一覧に出る1〜2行）</span></label><textarea id="summary" rows="2" maxlength="140" placeholder="例：写真を並べて taller を自然に引き出す導入。"></textarea></div>
+        <div class="field" id="noteField"><label for="note">noteの記事URL</label><input id="note" type="url" inputmode="url" placeholder="https://note.com/あなたのID/n/xxxxxxxx"><span class="err" id="noteErr"></span></div>
         <div class="field"><label for="tags">タグ <span class="hint">（「、」かスペース区切り）</span></label><input id="tags" placeholder="例：比較級、導入、ALT"></div>
         <div class="field"><label for="id">記事ID <span class="hint">（自動。URL「#post/ID」になります）</span></label><input id="id" pattern="[a-z0-9-]+"><span class="err" id="idErr"></span></div>
       </div>
 
-      <div class="panel">
+      <div class="panel" id="bodyPanel">
         <h2>② 本文</h2>
         <div class="tools" id="tools">
           <button type="button" data-ins="## ">見出し</button>
@@ -137,7 +151,8 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const F = ["cat", "grade", "date", "title", "summary", "tags", "id", "body"];
+  const F = ["cat", "grade", "date", "title", "summary", "tags", "note", "id", "body"];
+  const mode = () => document.querySelector("input[name=mode]:checked").value;
   const KEY = "tel-editor-draft";
   const PREFIX = { log: "log", plan: "plan", activity: "act", ai: "ai", guidance: "gd" };
   const existingIds = new Set(POSTS.map((p) => p.id));
@@ -197,6 +212,14 @@
     const date = $("date").value || "";
     const tags = tagsOf();
     const bodyHtml = toHtml($("body").value);
+    const isNote = mode() === "note";
+    const noteUrl = $("note").value.trim();
+    $("noteField").hidden = !isNote;
+    $("bodyPanel").hidden = isNote;
+    $("bodyPreview").hidden = isNote;
+    $("noteErr").textContent = !isNote || !noteUrl ? ""
+      : !/^https:\/\/\S+$/.test(noteUrl) ? "https:// から始まるURLを入れてください"
+      : !/^https:\/\/note\.com\//.test(noteUrl) ? "※ note.com 以外のURLです（このままでも使えます）" : "";
 
     $("cardPreview").innerHTML = `
       <div class="post-card preview-card cat-${$("cat").value}">
@@ -204,6 +227,7 @@
         <span class="post-title">${esc(title)}</span>
         <span class="post-summary">${esc(summary)}</span>
         <span class="tags">${tags.map((t) => `<span>#${esc(t)}</span>`).join("")}</span>
+        <span class="post-go">${isNote ? "noteで読む・コメントする ↗" : "続きを読む →"}</span>
       </div>`;
     $("bodyPreview").innerHTML = bodyHtml || '<p class="small">本文を入力するとここに表示されます。</p>';
 
@@ -215,8 +239,7 @@
     title: ${JSON.stringify($("title").value.trim())},
     summary: ${JSON.stringify($("summary").value.trim())},
     tags: ${JSON.stringify(tags)},
-    body: \`
-${tl(indented)}\`
+${isNote ? `    note: ${JSON.stringify(noteUrl)},` : `    body: \`\n${tl(indented)}\``}
   },
 `;
     save();
@@ -224,12 +247,15 @@ ${tl(indented)}\`
 
   /* ---------- Draft storage ---------- */
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ ...Object.fromEntries(F.map((f) => [f, $(f).value])), idTouched })); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ ...Object.fromEntries(F.map((f) => [f, $(f).value])), idTouched, mode: mode() })); } catch (e) {}
   }
   function load() {
     try {
       const d = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (d) { F.forEach((f) => { if (d[f] != null) $(f).value = d[f]; }); idTouched = !!d.idTouched; }
+      if (d) {
+        F.forEach((f) => { if (d[f] != null) $(f).value = d[f]; }); idTouched = !!d.idTouched;
+        const r = document.querySelector(`input[name=mode][value="${d.mode}"]`); if (r) r.checked = true;
+      }
     } catch (e) {}
     if (!$("date").value) $("date").value = new Date().toLocaleDateString("sv-SE");
   }
@@ -237,6 +263,7 @@ ${tl(indented)}\`
   /* ---------- Events ---------- */
   F.forEach((f) => $(f).addEventListener("input", render));
   $("cat").addEventListener("change", render);
+  document.querySelectorAll("input[name=mode]").forEach((r) => r.addEventListener("change", render));
   $("id").addEventListener("input", () => { idTouched = $("id").value.trim() !== ""; });
 
   const body = $("body");
@@ -264,13 +291,14 @@ ${tl(indented)}\`
   $("copyBtn").addEventListener("click", async () => {
     if (!$("title").value.trim()) return toast("タイトルを入力してください");
     if ($("idErr").textContent) return toast("記事IDを確認してください");
+    if (mode() === "note" && (!$("note").value.trim() || /から始まる/.test($("noteErr").textContent))) return toast("noteの記事URLを入力してください");
     try { await navigator.clipboard.writeText($("out").value); }
     catch (e) { $("out").select(); document.execCommand("copy"); }
     toast("コピーしました！data.js に貼り付けてください");
   });
   $("clearBtn").addEventListener("click", () => {
     if (!confirm("入力内容をすべて消しますか？")) return;
-    ["title", "summary", "tags", "id", "body"].forEach((f) => ($(f).value = ""));
+    ["title", "summary", "tags", "note", "id", "body"].forEach((f) => ($(f).value = ""));
     idTouched = false; $("date").value = new Date().toLocaleDateString("sv-SE"); render();
   });
 

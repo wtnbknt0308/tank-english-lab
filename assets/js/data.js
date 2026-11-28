@@ -3,13 +3,16 @@
    ----------------------------------------------------------
    ・記事を増やす → POSTS 配列の先頭にオブジェクトを1つ追加
    ・アプリを増やす → APPS 配列に追加（HTMLファイルを同じフォルダに置く）
-   ・LINEオープンチャットURL → SITE.lineUrl を本物のURLに差し替え
+   ・LINEオープンチャットURL → SITE.lineUrl
+   ・noteのプロフィールURL → SITE.noteUrl
    ========================================================== */
 
 const SITE = {
   name: "Tank's English Lab",
   lineUrl: "https://line.me/ti/g2/vEcIU7aLEMLIM2MCHjE4Eltd7cd5tHw7HtVmhw",
   lineName: "教師のためのAIラボ",
+  // noteのプロフィールURL（例："https://note.com/あなたのID"）。空欄のままならリンクは表示されません
+  noteUrl: "",
 };
 
 /* ---------- カテゴリ ---------- */
@@ -23,8 +26,16 @@ const CATEGORIES = {
 
 /* ---------- 記事 ----------
    cat: 上の CATEGORIES のキー / grade: "中1" "中2" "中3" "全学年"
-   body: HTMLで書けます（<p> <ul> <ol> <h4> など）
-   ※ 以下は構成見本です。実際の記録に書き換えてください。 */
+   note: noteの記事URL → カードを押すと note が開きます（おすすめ）
+   body: note を使わない記事だけ、本文をHTMLで書きます
+   ※ editor.html（記事入力フォーム）で作ったコードを貼るのが安全です
+   ※ 以下は構成見本です。実際の記録に書き換えてください。
+
+   note連携の例：
+   { id: "log-20261201", cat: "log", grade: "中2", date: "2026-12-01",
+     title: "タイトル", summary: "要約", tags: ["タグ"],
+     note: "https://note.com/あなたのID/n/xxxxxxxx" },
+*/
 const POSTS = [
   {
     id: "log-001", cat: "log", grade: "中2", date: "2026-11-20",
