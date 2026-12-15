@@ -720,7 +720,7 @@ function viewSetup(){
   const md = [['read','📖','音読モード','表示された英文を読み上げます。単語ごとの発音・文末イントネーションまで詳しく採点。'],['free','🗣️','フリースピーチ','トピックについて制限時間内に自由に話します。流暢さと発話量（WPM・語数）を重視。']]
     .map(([k,ic,nm,ds]) => `<button class="opt ${state.mode===k?'sel':''}" data-act="mode" data-v="${k}"><div class="ic">${ic}</div><div class="nm">${nm}</div><div class="ds">${ds}</div></button>`).join('');
   return `${supportNotice()}
-  <div class="card"><h2 style="margin-top:0">① 対象を選ぶ</h2><div class="grid levels">${lv}</div>
+  <div class="card"><h2 style="margin-top:0">① あなたのレベルは？</h2><div class="grid levels">${lv}</div>
   <h2>② モードを選ぶ</h2><div class="grid modes">${md}</div>
   <div class="row" style="margin-top:18px"><span class="spacer"></span><button class="btn primary" data-act="start">はじめる ▶</button></div></div>
   ${viewMethod()}
