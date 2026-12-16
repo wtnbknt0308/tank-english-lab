@@ -734,8 +734,8 @@ function viewMethod(){
   ・流暢さ(40%)：発話中の無音（0.25秒以上）の割合、ポーズ間の平均音節数、0.7秒以上の長いポーズの頻度<br>
   ・イントネーション(30%)：声の高さ（F0）の変動幅〔半音〕、文末の上昇／下降が文の種類に合っているか<br>
   ・強勢・リズム(30%)：母音長の変動指数 nPVI（英語≈55–70、日本語≈40前後）と、音節ごとの強さの差（強弱のメリハリ）</p>
-  <p><b style="color:var(--vol)">③ 発話量（WPM）</b>… 最初の発声から最後の発声までの時間で語数を割った1分あたりの語数。対象・モード別の目標帯に入れば満点。フリースピーチでは「制限時間内に話した語数」も評価します。</p>
-  <p class="small">対象（小学生〜社会人）に応じて、例文・トピック・WPMの目標値・採点の厳しさ（小学生ほどやさしい）が変わります。<br>※ 自動採点は目安です。音声認識は文脈で補正するため、実際より甘く判定されることがあります。静かな場所で、マイクから15〜30cm離れて録音してください。録音データは端末の外に保存されません（音声認識にはブラウザの認識サービスが使われます）。</p>
+  <p><b style="color:var(--vol)">③ 発話量（WPM）</b>… 最初の発声から最後の発声までの時間で語数を割った1分あたりの語数。レベル・モード別の目標帯に入れば満点。フリースピーチでは「制限時間内に話した語数」も評価します。</p>
+  <p class="small">レベル（小学生〜社会人）に応じて、例文・トピック・WPMの目標値・採点の厳しさ（小学生ほどやさしい）が変わります。<br>※ 自動採点は目安です。音声認識は文脈で補正するため、実際より甘く判定されることがあります。静かな場所で、マイクから15〜30cm離れて録音してください。録音データは端末の外に保存されません（音声認識にはブラウザの認識サービスが使われます）。</p>
   <table class="sub"><tr><td><b>WPM目標</b></td><td>音読 / フリー</td></tr>${Object.values(LEVELS).map(L=>`<tr><td>${L.icon} ${L.name}</td><td>${L.read[0]}–${L.read[1]} / ${L.free[0]}–${L.free[1]}</td></tr>`).join('')}</table>
   </details></div>`;
 }
@@ -783,7 +783,7 @@ function viewPractice(){
     <div class="live" id="live"></div>
     <div class="status" id="status">${state.mode==='read'?'ボタンを押してから英文を読みましょう。読み終わって少し黙ると自動で止まります。':'ボタンを押すと録音が始まります。時間になると自動で止まります。'}</div>
   </div></div>
-  <div class="row"><button class="btn" data-act="home">← 対象・モード選択へ</button></div>`;
+  <div class="row"><button class="btn" data-act="home">← レベル・モード選択へ</button></div>`;
 }
 const fmtT = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 
@@ -833,7 +833,7 @@ function viewResult(R){
   <h2>💡 アドバイス</h2><div class="card"><ul class="advice">${R.advice.map(a=>`<li class="${a.type}"><span class="em">${a.em}</span><div><b>${esc(a.title)}</b>${esc(a.text)}</div></li>`).join('')}</ul></div>
   <div class="row"><button class="btn" data-act="playMine">▶️ 自分の声を聞く</button>${R.mode==='read'?'<button class="btn" data-act="tts">🔊 お手本を聞く</button>':''}
     <span class="spacer"></span><button class="btn navy" data-act="retry">🔁 もう一度</button>${R.mode==='read'&&!state.custom.trim()?'<button class="btn primary" data-act="nextFromResult">次の文へ ▶</button>':R.mode==='free'?'<button class="btn primary" data-act="nextFromResult">次のトピックへ ▶</button>':''}</div>
-  <div class="row" style="margin-top:10px"><button class="btn" data-act="home">← 対象・モード選択へ</button></div>`;
+  <div class="row" style="margin-top:10px"><button class="btn" data-act="home">← レベル・モード選択へ</button></div>`;
 }
 
 /* ---------- グラフ描画 ---------- */
