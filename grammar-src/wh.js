@@ -229,13 +229,13 @@ const APP = (() => {
   const ins = (t, s) => ({ text: t, sub: s || '疑問詞＋疑問詞句マスター' });
   const prints = [
     { id: 'ref', label: '① 一覧表（意味・英語・イラスト）', desc: '覚えるための一覧表。ノートに貼る・机に置いて使う。',
-      render: () => PRINT.chunk(ITEMS, 18).map((rs, pi) => `<div class="page">${PRINT.head('疑問詞＋疑問詞句 一覧表' + (pi ? `（${pi + 1}）` : ''), 'イラスト → 英語 → 意味 の順に声に出して覚えよう')}<div class="ref" style="grid-template-columns:1fr 1fr">${rs.map(i => `<div class="c">${ICON(i.ic)}<div><div class="e en" style="color:${i.g.c}">${i.en}</div><div class="j">${i.ja}</div><div class="x"><span class="en">${i.ex}</span><br>${i.exJa}</div></div></div>`).join('')}</div></div>`).join('') },
+      render: () => PRINT.chunk(ITEMS, PRINT.half(ITEMS)).map((rs, pi) => `<div class="page">${PRINT.head('疑問詞＋疑問詞句 一覧表' + (pi ? `（${pi + 1}）` : ''), 'イラスト → 英語 → 意味 の順に声に出して覚えよう')}<div class="ref sm" style="grid-template-columns:1fr 1fr 1fr">${rs.map(i => `<div class="c">${ICON(i.ic)}<div><div class="e en" style="color:${i.g.c}">${i.en}</div><div class="j">${i.ja}</div><div class="x"><span class="en">${i.ex}</span><br>${i.exJa}</div></div></div>`).join('')}</div></div>`).join('') },
     { id: 'p1', label: '② STEP1 英→日（1対1）', desc: '疑問詞句の意味を日本語で書く。',
       render: f => PRINT.fold('STEP1 疑問詞句 英→日', ins('英語の疑問詞句の意味を日本語で書こう。'), ITEMS.map(i => ({ q: `<span class="en">${i.en}</span>`, a: i.ja })), f, 20) },
     { id: 'p2', label: '③ STEP2 日→英（1対1）', desc: '日本語を見て疑問詞句を英語で書く。',
       render: f => PRINT.fold('STEP2 疑問詞句 日→英', ins('日本語の意味に合う疑問詞句を英語で書こう。'), ITEMS.map(i => ({ q: i.ja, a: `<span class="en">${i.en}</span>` })), f, 20) },
     { id: 'p3', label: '④ STEP3 イラスト→疑問詞句', desc: 'イラストを見て空所に疑問詞句を書く。',
-      render: f => PRINT.grid('STEP3 イラスト→疑問詞句', ins('イラストを見て、＿＿に入る疑問詞句を書こう。'), ITEMS.map(i => ({ img: ICON(i.ic), hint: `<span class="en">${blankP(i)}</span>`, a: `<span class="en">${i.kc}</span>` })), f, 4, 16) },
+      render: f => PRINT.grid('STEP3 イラスト→疑問詞句', ins('イラストを見て、＿＿に入る疑問詞句を書こう。'), ITEMS.map(i => ({ img: ICON(i.ic), hint: `<span class="en">${blankP(i)}</span>`, a: `<span class="en">${i.kc}</span>` })), f, 5) },
     { id: 'p4', label: '⑤ STEP4 質問文を英訳', desc: '日本語の質問文を英語に直す。',
       render: f => PRINT.fold('STEP4 質問文を英訳しよう', ins('日本語の質問文を英語に直そう。疑問詞句は文の先頭！'), ITEMS.map(i => ({ q: i.exJa, a: `<span class="en">${i.ex}</span>` })), f, 20) },
     { id: 'p5', label: '⑥ STEP5 状況→質問を作る', desc: 'イラストと答えの文から、質問文を作る。',

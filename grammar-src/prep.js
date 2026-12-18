@@ -206,9 +206,9 @@ const APP = (() => {
   const ins = t => ({ text: t, sub: '前置詞イメージマスター' });
   const prints = [
     { id: 'ref', label: '① 前置詞イメージ一覧表', desc: 'イメージ図・英語・意味の一覧。ノートに貼って使う。',
-      render: () => PRINT.chunk(PREPS, 21).map((rs, pi) => `<div class="page">${PRINT.head('前置詞イメージ一覧表' + (pi ? `（${pi + 1}）` : ''), '🔷箱＝基準（名詞）　🔴ボール＝もの・人')}<div class="ref" style="grid-template-columns:1fr 1fr 1fr">${rs.map(p => `<div class="c">${D[p.d]()}<div><div class="e en" style="color:${p.c}">${p.en}</div><div class="j">${p.ja}</div><div class="x">${p.img}</div></div></div>`).join('')}</div></div>`).join('') },
+      render: () => PRINT.chunk(PREPS, PRINT.half(PREPS)).map((rs, pi) => `<div class="page">${PRINT.head('前置詞イメージ一覧表' + (pi ? `（${pi + 1}）` : ''), '🔷箱＝基準（名詞）　🔴ボール＝もの・人')}<div class="ref" style="grid-template-columns:1fr 1fr 1fr">${rs.map(p => `<div class="c">${D[p.d]()}<div><div class="e en" style="color:${p.c}">${p.en}</div><div class="j">${p.ja}</div><div class="x">${p.img}</div></div></div>`).join('')}</div></div>`).join('') },
     { id: 'phref', label: '② 前置詞句イラスト一覧表', desc: '前置詞句のイラスト一覧。瞬間英作の前に確認。',
-      render: () => PRINT.chunk(PH, 20).map((rs, pi) => `<div class="page">${PRINT.head('前置詞句 イラスト一覧' + (pi ? `（${pi + 1}）` : ''), 'イラスト → 英語 → 日本語 の順に声に出そう')}<div class="pg" style="grid-template-columns:repeat(4,1fr)">${rs.map(p => `<div class="c">${S[p.s]()}<div class="hn"><b class="en" style="font-size:10.5pt;color:#222">${p.en}</b><br>${p.ja}</div></div>`).join('')}</div></div>`).join('') },
+      render: () => PRINT.chunk(PH, PRINT.half(PH)).map((rs, pi) => `<div class="page">${PRINT.head('前置詞句 イラスト一覧' + (pi ? `（${pi + 1}）` : ''), 'イラスト → 英語 → 日本語 の順に声に出そう')}<div class="pg" style="grid-template-columns:repeat(5,1fr)">${rs.map(p => `<div class="c">${S[p.s]()}<div class="hn"><b class="en" style="font-size:10.5pt;color:#222">${p.en}</b><br>${p.ja}</div></div>`).join('')}</div></div>`).join('') },
     { id: 'p1', label: '③ STEP1 前置詞 英→日', desc: '前置詞の意味を日本語で書く。',
       render: f => PRINT.fold('STEP1 前置詞 英→日', ins('前置詞の意味を日本語で書こう。'), PREPS.map(p => ({ q: `<span class="en">${p.en}</span>　<span style="font-size:8.5pt;color:#888">${p.gj}</span>`, a: p.ja })), f, 18) },
     { id: 'p2', label: '④ STEP2 前置詞 日→英', desc: '日本語を見て前置詞を英語で書く。',
@@ -216,7 +216,7 @@ const APP = (() => {
     { id: 'p3', label: '⑤ STEP3 イメージ図→前置詞', desc: 'イメージ図を見て前置詞を書く。',
       render: f => PRINT.grid('STEP3 イメージ図→前置詞', ins('🔷箱＝基準、🔴ボール＝もの。イメージ図に合う前置詞を書こう。'), PREPS.map(p => ({ img: D[p.d](), a: `<span class="en">${p.en}</span>` })), f, 5, 20) },
     { id: 'p4', label: '⑥ STEP4 イラスト→前置詞句', desc: 'イラストを見て前置詞句を書く（瞬間英作の確認）。',
-      render: f => PRINT.grid('STEP4 イラスト→前置詞句', ins('イラストを見て、前置詞句を英語で書こう。（例：under the table）'), PH.map(p => ({ img: S[p.s](), a: `<span class="en" style="font-size:9.5pt">${p.en}</span>` })), f, 4, 16) },
+      render: f => PRINT.grid('STEP4 イラスト→前置詞句', ins('イラストを見て、前置詞句を英語で書こう。（例：under the table）'), PH.map(p => ({ img: S[p.s](), a: `<span class="en" style="font-size:9pt">${p.en}</span>` })), f, 5) },
     { id: 'p5', label: '⑦ STEP5 日本語→前置詞句', desc: '日本語を見て前置詞句を英語で書く。',
       render: f => PRINT.fold('STEP5 日本語→前置詞句', ins('日本語を英語の前置詞句に直そう。前置詞から書き始める！'), PH.map(p => ({ q: p.ja, a: `<span class="en">${p.en}</span>` })), f, 21) },
   ];

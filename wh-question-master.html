@@ -169,6 +169,7 @@ table.ft td.ak.hid{color:transparent}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 @media (max-width:600px){main{padding:12px}.grade button{font-size:13px}.page{zoom:.46}}
+.ref.sm{gap:2mm}.ref.sm .c{padding:1mm 1.5mm;gap:1.5mm}.ref.sm .c svg{width:24mm}.ref.sm .c .e{font-size:10.5pt}.ref.sm .c .j{font-size:9pt}.ref.sm .c .x{font-size:7.3pt;line-height:1.3}
 </style></head><body>
 <script>
 /* ===== SVG illustration kit (shared) — viewBox 0 0 240 160, local figures drawn bottom-center at (0,0) ===== */
@@ -277,16 +278,18 @@ const PRINT = {
   head(title, sub) { return `<div class="ph"><div><div class="pt">${title}</div><div class="ps">${sub || ''}</div></div><div class="nm">月　日　名前<span></span></div></div>`; },
   chunk(a, n) { const r = []; for (let i = 0; i < a.length; i += n) r.push(a.slice(i, i + n)); return r; },
   // rows: [{q, a}] ; fmt: fold|key|ans
-  fold(title, ins, rows, fmt, per = 22) {
-    const pages = PRINT.chunk(rows, per);
-    const body = (rs, off, showAns, keyMode) => `<table class="ft">${rs.map((r, i) => `<tr><td class="no">${off + i + 1}</td><td class="q">${r.q}</td><td class="w">${fmt === 'ans' ? `<span style="color:#c0392b;font-weight:800">${r.a}</span>` : ''}</td>${keyMode ? '' : `<td class="fold">✂</td><td class="ak${showAns ? '' : ' hid'}">${r.a}</td>`}</tr>`).join('')}</table>`;
+  half(a) { return Math.ceil(a.length / 2); }, // every step = exactly 2 A4 pages
+  fold(title, ins, rows, fmt) {
+    const per = PRINT.half(rows), pages = PRINT.chunk(rows, per);
+    const rh = Math.min(13, 212 / per).toFixed(1); // spread rows to fill the page
+    const body = (rs, off, showAns, keyMode) => `<table class="ft">${rs.map((r, i) => `<tr style="height:${rh}mm"><td class="no">${off + i + 1}</td><td class="q">${r.q}</td><td class="w">${fmt === 'ans' ? `<span style="color:#c0392b;font-weight:800">${r.a}</span>` : ''}</td>${keyMode ? '' : `<td class="fold">✂</td><td class="ak${showAns ? '' : ' hid'}">${r.a}</td>`}</tr>`).join('')}</table>`;
     let h = pages.map((rs, pi) => `<div class="page">${PRINT.head(title, ins.sub)}<div class="pins">${ins.text}${fmt === 'fold' ? '　✂ 点線で右の答えを後ろに折ってから始めよう。' : ''}</div>${body(rs, pi * per, fmt === 'fold', fmt !== 'fold')}<div class="score">○　　/ ${rs.length}</div></div>`).join('');
     if (fmt === 'key') h += pages.map((rs, pi) => `<div class="page">${PRINT.head(title + '【解答】', ins.sub)}${`<table class="ft">${rs.map((r, i) => `<tr><td class="no">${pi * per + i + 1}</td><td class="q">${r.q}</td><td class="w" style="color:#c0392b;font-weight:800">${r.a}</td></tr>`).join('')}</table>`}</div>`).join('');
     return h;
   },
   // cells: [{img, a, hint}]
-  grid(title, ins, cells, fmt, cols = 3, per = 12) {
-    const pages = PRINT.chunk(cells, per);
+  grid(title, ins, cells, fmt, cols = 3) {
+    const per = PRINT.half(cells), pages = PRINT.chunk(cells, per);
     const g = (cs, off, ans) => `<div class="pg" style="grid-template-columns:repeat(${cols},1fr)">${cs.map((c, i) => `<div class="c"><div class="n">${off + i + 1}</div>${c.img}${c.hint ? `<div class="hn">${c.hint}</div>` : ''}<div class="ln">${ans ? c.a : ''}</div></div>`).join('')}</div>`;
     const strip = (cs, off) => `<div class="astrip"><b>✂ ここで折って答えをかくす　▼答え</b><br>${cs.map((c, i) => `${off + i + 1}. ${c.a}`).join('　')}</div>`;
     let h = pages.map((cs, pi) => `<div class="page">${PRINT.head(title, ins.sub)}<div class="pins">${ins.text}</div>${g(cs, pi * per, fmt === 'ans')}${fmt === 'fold' ? strip(cs, pi * per) : ''}<div class="score">○　　/ ${cs.length}</div></div>`).join('');
@@ -527,13 +530,13 @@ const APP = (() => {
   const ins = (t, s) => ({ text: t, sub: s || '疑問詞＋疑問詞句マスター' });
   const prints = [
     { id: 'ref', label: '① 一覧表（意味・英語・イラスト）', desc: '覚えるための一覧表。ノートに貼る・机に置いて使う。',
-      render: () => PRINT.chunk(ITEMS, 18).map((rs, pi) => `<div class="page">${PRINT.head('疑問詞＋疑問詞句 一覧表' + (pi ? `（${pi + 1}）` : ''), 'イラスト → 英語 → 意味 の順に声に出して覚えよう')}<div class="ref" style="grid-template-columns:1fr 1fr">${rs.map(i => `<div class="c">${ICON(i.ic)}<div><div class="e en" style="color:${i.g.c}">${i.en}</div><div class="j">${i.ja}</div><div class="x"><span class="en">${i.ex}</span><br>${i.exJa}</div></div></div>`).join('')}</div></div>`).join('') },
+      render: () => PRINT.chunk(ITEMS, PRINT.half(ITEMS)).map((rs, pi) => `<div class="page">${PRINT.head('疑問詞＋疑問詞句 一覧表' + (pi ? `（${pi + 1}）` : ''), 'イラスト → 英語 → 意味 の順に声に出して覚えよう')}<div class="ref sm" style="grid-template-columns:1fr 1fr 1fr">${rs.map(i => `<div class="c">${ICON(i.ic)}<div><div class="e en" style="color:${i.g.c}">${i.en}</div><div class="j">${i.ja}</div><div class="x"><span class="en">${i.ex}</span><br>${i.exJa}</div></div></div>`).join('')}</div></div>`).join('') },
     { id: 'p1', label: '② STEP1 英→日（1対1）', desc: '疑問詞句の意味を日本語で書く。',
       render: f => PRINT.fold('STEP1 疑問詞句 英→日', ins('英語の疑問詞句の意味を日本語で書こう。'), ITEMS.map(i => ({ q: `<span class="en">${i.en}</span>`, a: i.ja })), f, 20) },
     { id: 'p2', label: '③ STEP2 日→英（1対1）', desc: '日本語を見て疑問詞句を英語で書く。',
       render: f => PRINT.fold('STEP2 疑問詞句 日→英', ins('日本語の意味に合う疑問詞句を英語で書こう。'), ITEMS.map(i => ({ q: i.ja, a: `<span class="en">${i.en}</span>` })), f, 20) },
     { id: 'p3', label: '④ STEP3 イラスト→疑問詞句', desc: 'イラストを見て空所に疑問詞句を書く。',
-      render: f => PRINT.grid('STEP3 イラスト→疑問詞句', ins('イラストを見て、＿＿に入る疑問詞句を書こう。'), ITEMS.map(i => ({ img: ICON(i.ic), hint: `<span class="en">${blankP(i)}</span>`, a: `<span class="en">${i.kc}</span>` })), f, 4, 16) },
+      render: f => PRINT.grid('STEP3 イラスト→疑問詞句', ins('イラストを見て、＿＿に入る疑問詞句を書こう。'), ITEMS.map(i => ({ img: ICON(i.ic), hint: `<span class="en">${blankP(i)}</span>`, a: `<span class="en">${i.kc}</span>` })), f, 5) },
     { id: 'p4', label: '⑤ STEP4 質問文を英訳', desc: '日本語の質問文を英語に直す。',
       render: f => PRINT.fold('STEP4 質問文を英訳しよう', ins('日本語の質問文を英語に直そう。疑問詞句は文の先頭！'), ITEMS.map(i => ({ q: i.exJa, a: `<span class="en">${i.ex}</span>` })), f, 20) },
     { id: 'p5', label: '⑥ STEP5 状況→質問を作る', desc: 'イラストと答えの文から、質問文を作る。',

@@ -4,16 +4,18 @@ const PRINT = {
   head(title, sub) { return `<div class="ph"><div><div class="pt">${title}</div><div class="ps">${sub || ''}</div></div><div class="nm">月　日　名前<span></span></div></div>`; },
   chunk(a, n) { const r = []; for (let i = 0; i < a.length; i += n) r.push(a.slice(i, i + n)); return r; },
   // rows: [{q, a}] ; fmt: fold|key|ans
-  fold(title, ins, rows, fmt, per = 22) {
-    const pages = PRINT.chunk(rows, per);
-    const body = (rs, off, showAns, keyMode) => `<table class="ft">${rs.map((r, i) => `<tr><td class="no">${off + i + 1}</td><td class="q">${r.q}</td><td class="w">${fmt === 'ans' ? `<span style="color:#c0392b;font-weight:800">${r.a}</span>` : ''}</td>${keyMode ? '' : `<td class="fold">✂</td><td class="ak${showAns ? '' : ' hid'}">${r.a}</td>`}</tr>`).join('')}</table>`;
+  half(a) { return Math.ceil(a.length / 2); }, // every step = exactly 2 A4 pages
+  fold(title, ins, rows, fmt) {
+    const per = PRINT.half(rows), pages = PRINT.chunk(rows, per);
+    const rh = Math.min(13, 212 / per).toFixed(1); // spread rows to fill the page
+    const body = (rs, off, showAns, keyMode) => `<table class="ft">${rs.map((r, i) => `<tr style="height:${rh}mm"><td class="no">${off + i + 1}</td><td class="q">${r.q}</td><td class="w">${fmt === 'ans' ? `<span style="color:#c0392b;font-weight:800">${r.a}</span>` : ''}</td>${keyMode ? '' : `<td class="fold">✂</td><td class="ak${showAns ? '' : ' hid'}">${r.a}</td>`}</tr>`).join('')}</table>`;
     let h = pages.map((rs, pi) => `<div class="page">${PRINT.head(title, ins.sub)}<div class="pins">${ins.text}${fmt === 'fold' ? '　✂ 点線で右の答えを後ろに折ってから始めよう。' : ''}</div>${body(rs, pi * per, fmt === 'fold', fmt !== 'fold')}<div class="score">○　　/ ${rs.length}</div></div>`).join('');
     if (fmt === 'key') h += pages.map((rs, pi) => `<div class="page">${PRINT.head(title + '【解答】', ins.sub)}${`<table class="ft">${rs.map((r, i) => `<tr><td class="no">${pi * per + i + 1}</td><td class="q">${r.q}</td><td class="w" style="color:#c0392b;font-weight:800">${r.a}</td></tr>`).join('')}</table>`}</div>`).join('');
     return h;
   },
   // cells: [{img, a, hint}]
-  grid(title, ins, cells, fmt, cols = 3, per = 12) {
-    const pages = PRINT.chunk(cells, per);
+  grid(title, ins, cells, fmt, cols = 3) {
+    const per = PRINT.half(cells), pages = PRINT.chunk(cells, per);
     const g = (cs, off, ans) => `<div class="pg" style="grid-template-columns:repeat(${cols},1fr)">${cs.map((c, i) => `<div class="c"><div class="n">${off + i + 1}</div>${c.img}${c.hint ? `<div class="hn">${c.hint}</div>` : ''}<div class="ln">${ans ? c.a : ''}</div></div>`).join('')}</div>`;
     const strip = (cs, off) => `<div class="astrip"><b>✂ ここで折って答えをかくす　▼答え</b><br>${cs.map((c, i) => `${off + i + 1}. ${c.a}`).join('　')}</div>`;
     let h = pages.map((cs, pi) => `<div class="page">${PRINT.head(title, ins.sub)}<div class="pins">${ins.text}</div>${g(cs, pi * per, fmt === 'ans')}${fmt === 'fold' ? strip(cs, pi * per) : ''}<div class="score">○　　/ ${cs.length}</div></div>`).join('');

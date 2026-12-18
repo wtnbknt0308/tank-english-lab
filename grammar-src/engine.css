@@ -166,3 +166,4 @@ table.ft td.ak.hid{color:transparent}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 @media (max-width:600px){main{padding:12px}.grade button{font-size:13px}.page{zoom:.46}}
+.ref.sm{gap:2mm}.ref.sm .c{padding:1mm 1.5mm;gap:1.5mm}.ref.sm .c svg{width:24mm}.ref.sm .c .e{font-size:10.5pt}.ref.sm .c .j{font-size:9pt}.ref.sm .c .x{font-size:7.3pt;line-height:1.3}
