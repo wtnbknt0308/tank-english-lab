@@ -16,6 +16,7 @@ npm test
 - `engine/timeline.js` 場面の並びと時刻
 - `engine/parts.js` 文節カード（ChunkRow）・カウントダウンなどの部品
 - `engine/scenes.js` 場面の型（タイトル／並べ替えの実演／練習問題／疑問文・否定文への変形）
+- `chapters/lv4-common.js` Lv4〜9 で使う場面の型。字幕（`say`）の長さから時刻を自動で決める
 - `chapters/lv1.js` Lv1 の台本。各場面の `versions` で詳しい版・ダイジェスト版を切り替え、`narration` が字幕（のちに音声）になる
 
 ## 色と呼び名（全チャプター共通）

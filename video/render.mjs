@@ -54,11 +54,17 @@ if (stills) {
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', file], { stdio: ['pipe', 'inherit', 'inherit'] });
   const frames = Math.round(duration * fps);
   const t0 = Date.now();
+  // 画面が前のコマと同じなら、撮り直さずに前の画像を使う（下の進み具合の線は1px単位で見る）
+  let lastKey = null, buf = null, shots = 0;
   for (let f = 0; f < frames; f++) {
-    await page.evaluate((t) => window.__seek(t), f / fps);
-    const buf = await page.screenshot({ type: 'jpeg', quality: 92 });
+    const key = await page.evaluate((t) => {
+      window.__seek(t);
+      const h = (id) => document.getElementById(id);
+      return [h('scene').innerHTML, h('subtitle').innerHTML, h('toc').innerHTML, Math.round(1920 * t / window.__duration)].join('|');
+    }, f / fps);
+    if (key !== lastKey) { buf = await page.screenshot({ type: 'jpeg', quality: 92 }); lastKey = key; shots++; }
     if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
-    if (f % (fps * 10) === 0) console.log(`  ${(f / fps).toFixed(0)}s / ${duration.toFixed(0)}s  (${((Date.now() - t0) / 1000).toFixed(0)}s elapsed)`);
+    if (f % (fps * 10) === 0) console.log(`  ${(f / fps).toFixed(0)}s / ${duration.toFixed(0)}s  (${((Date.now() - t0) / 1000).toFixed(0)}s elapsed, ${shots} shots)`);
   }
   ff.stdin.end();
   await new Promise((r) => ff.on('close', r));

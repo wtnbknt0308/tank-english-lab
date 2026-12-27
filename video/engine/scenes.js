@@ -302,7 +302,15 @@ export function fillBlankScene({ id, versions = ['full'], no, jp, chunks, blank,
       const badge = h('div', 'badge', `練習 ${no}`); badge.style.left = '64px'; badge.style.top = '110px'; badge.style.background = 'var(--accent)';
       const head = h('div', 'heading'); head.innerHTML = `（　）に入る語はどれ？<small>「${jp}」</small>`;
       root.append(badge, head);
-      const row = new ChunkRow(root, chunks, { y: 440 });
+      // 画面からはみ出すときは文字を小さくして作り直す
+      let row, fontSize = 60;
+      for (;;) {
+        row = new ChunkRow(root, chunks, { y: 440, fontSize });
+        const total = row.w.en.reduce((a, b) => a + b, 0) + row.gap * (chunks.length - 1);
+        if (total <= 1800 || fontSize <= 36) break;
+        row.cards.forEach((k) => k.card.remove());
+        fontSize -= 4;
+      }
       const xs = row.positions(chunks.map((_, i) => i), 'en');
       const slot = h('div', 'anchor');
       slot.style.left = xs[blank] + 'px'; slot.style.top = '440px'; slot.style.width = row.w.en[blank] + 'px';
@@ -315,6 +323,9 @@ export function fillBlankScene({ id, versions = ['full'], no, jp, chunks, blank,
         e.style.background = '#fff'; e.style.color = 'var(--ink)'; e.style.border = '4px solid var(--ink)';
         root.appendChild(e); return e;
       });
+      // 選択肢が長いときは間隔を広げる
+      const step = Math.max(260, ...opts.map((e) => e.getBoundingClientRect().width + 40));
+      opts.forEach((e, i) => { e.style.left = 960 + (i - (options.length - 1) / 2) * step + 'px'; });
       const cd = new Countdown(root, think, { x: 110, y: 845, size: 150 });
       return { badge, head, row, xs, slot, opts, cd };
     },
