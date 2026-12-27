@@ -418,4 +418,42 @@ export function compareStackScene({ id, versions = BOTH, toc, heading = 'シン�
   };
 }
 
+/**
+ * よくあるまちがい：まちがった文（<span class="x"> に線を引く）→ 正しい文 → 理由。
+ */
+export function mistakeScene({ id, versions = BOTH, toc, no, bad, good, why, duration = 12, narration }) {
+  return {
+    id, versions, duration, narration, toc,
+    setup(root) {
+      const head = h('div', 'heading'); head.textContent = no ? `よくあるまちがい ${no}` : 'よくあるまちがい'; root.appendChild(head);
+      const line = (top, html) => { const e = h('div', 'sentence'); e.style.top = top + 'px'; e.style.fontSize = '84px'; e.innerHTML = `<span>${html}</span>`; root.appendChild(e); return e; };
+      const badEl = line(290, bad), goodEl = line(520, good);
+      const strikes = [...badEl.querySelectorAll('.x')].map(() => { const k = h('div'); k.style.cssText = 'position:absolute;height:10px;background:#e0483e;border-radius:5px;'; root.appendChild(k); return k; });
+      const mk = (cls, ch) => { const m = h('div', `mark ${cls}`, ch); m.style.fontSize = '120px'; root.appendChild(m); return m; };
+      const ng = mk('ng', '✗'), ok = mk('ok', '✓');
+      const whyEl = h('div', 'badge', ''); whyEl.innerHTML = why; whyEl.style.left = '50%'; whyEl.style.top = '740px'; whyEl.style.background = 'var(--x)'; whyEl.style.fontSize = '38px'; root.appendChild(whyEl);
+      return { head, badEl, goodEl, strikes, ng, ok, whyEl, xs: [...badEl.querySelectorAll('.x')] };
+    },
+    render(st, t) {
+      fadeIn(st.head, t, 0); fadeIn(st.badEl, t, 0.4);
+      const place = (m, el, a) => {
+        const r = el.firstChild.getBoundingClientRect();
+        m.style.left = r.right + 40 + 'px'; m.style.top = r.top - 30 + 'px';
+        m.style.opacity = seg(t, a, a + 0.2); m.style.transform = `scale(${easeOutBack(seg(t, a, a + 0.5))})`;
+      };
+      place(st.ng, st.badEl, 3);
+      st.xs.forEach((x, i) => {
+        const r = x.getBoundingClientRect();
+        const k = st.strikes[i];
+        k.style.left = r.left - 6 + 'px'; k.style.top = r.top + r.height / 2 + 'px';
+        k.style.width = (r.width + 12) * ease(seg(t, 3.8, 4.5)) + 'px';
+      });
+      fadeIn(st.goodEl, t, 6);
+      place(st.ok, st.goodEl, 6.7);
+      const p = ease(seg(t, 8, 8.5));
+      st.whyEl.style.opacity = p; st.whyEl.style.transform = `translate(-50%, ${(1 - p) * 16}px)`;
+    },
+  };
+}
+
 export { ROLE };
