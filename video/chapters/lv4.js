@@ -1,7 +1,7 @@
 // 文法 Lv4　be動詞と一般動詞：使い分けをマスターする
 // Lv2（比較・疑問文の基本）と Lv3-1（三単現の does）を受けて、迷いやすいところを整理する。
 import { h, ChunkRow, layoutPositions, seg, ease, easeOutBack, fadeIn, ROLE } from '../engine/parts.js';
-import { titleScene, sectionScene, transformScene, fillBlankScene, mistakeScene } from '../engine/scenes.js';
+import { titleScene, sectionScene, transformScene, fillBlankScene, mistakeScene, hiddenDoScene, hiddenDoIntroScene } from '../engine/scenes.js';
 
 export const meta = {
   code: 'Lv4',
@@ -174,7 +174,7 @@ const flow = {
   narration: [
     { t: 0, text: 'まず、文の中に <em>be動詞</em>があるかを見ます。' },
     { t: 4, text: 'ある → <em>be動詞だけ</em>が先頭へ。<em>Are you sleepy?</em>' },
-    { t: 9.5, text: 'ない → かくれている <em>do・does・did</em> が先頭へ。<em>Do you like dogs?</em>' },
+    { t: 9.5, text: 'ない → 隠れた <em>do・does・did</em> が先頭へ。<em>Do you like dogs?</em>' },
     { t: 15, text: '日本語の「です」ではなく、英語の文に be動詞があるかで決めよう！' },
   ],
   setup(root) {
@@ -229,11 +229,11 @@ const doQuestion = transformScene({
     { en: 'like[s]', en2: 'like', role: 'v' }, { en: 'dogs.', en2: 'dogs?', role: 'o' },
   ],
   baseOrder: [1, 2, 3], newOrder: [0, 1, 2, 3], insert: 0, behind: 2, changeAlt: [0, 1, 2, 3],
-  peekNote: 'かくれている does', note: '質問の合図',
+  peekNote: '隠れた does', note: '質問の合図',
   T: { show: 0, copy: 1.5, peek: 2.5, mark: 5.5, insert: 8.5, alt: 10, note: 11, end: 18 },
   narration: [
     { t: 0, text: '<em>He likes dogs.</em>　日本語は「好きです」でも、be動詞はありません。' },
-    { t: 4, text: 'だから、likes の後ろにかくれている <em>does</em> の出番。' },
+    { t: 4, text: 'だから、likes の後ろに隠れた <em>does</em> の出番。' },
     { t: 8.5, text: 'does が先頭へ移動して、s も一緒に持っていきます。動詞は原形 like に。' },
     { t: 14, text: '<em>Does he like dogs?</em>' },
   ],
@@ -293,14 +293,14 @@ const mis1 = mistakeScene({
   why: 'be動詞の文には do を使わない。be動詞が先頭へ',
   narration: [
     { t: 0, text: '<em>Do you a student?</em>' },
-    { t: 4, text: '「生徒です」は be動詞の文。do はかくれていません。' },
+    { t: 4, text: '「生徒です」は be動詞の文。do は隠れていません。' },
     { t: 7, text: '正しくは <em>Are you a student?</em>' },
   ],
 });
 const mis2 = mistakeScene({
   id: 'mistake2', toc: '5', no: 2, versions: FULL,
   bad: '<span class="x">Are</span> you play tennis?', good: 'Do you play tennis?',
-  why: 'play は一般動詞。かくれた do が先頭へ',
+  why: 'play は一般動詞。隠れた do が先頭へ',
   narration: [
     { t: 0, text: '<em>Are you play tennis?</em>' },
     { t: 4, text: 'play は一般動詞。be動詞はありません。' },
@@ -313,7 +313,7 @@ const mis3 = mistakeScene({
   why: '主語が he なので does。does + not = doesn\'t',
   narration: [
     { t: 0, text: '<em>He don\'t like dogs.</em>' },
-    { t: 4, text: '主語が he のときは、かくれているのは does。' },
+    { t: 4, text: '主語が he のときは、隠れた do は does の形。' },
     { t: 7, text: '正しくは <em>He doesn\'t like dogs.</em>' },
   ],
 });
@@ -391,7 +391,7 @@ export const scenes = [
   hook,
   sec1, beMeanings, bePast,
   sec2, desu, mistakeLike,
-  sec3, flow, beQuestion, doQuestion,
+  sec3, flow, hiddenDoIntroScene({ toc: '3' }), hiddenDoScene({ toc: '3' }), beQuestion, doQuestion,
   sec4, table,
   sec5, mis1, mis2, mis3, mis4,
   sec6, f1, f2, f3, f4, f5, f6,

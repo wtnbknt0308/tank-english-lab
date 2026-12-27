@@ -167,13 +167,8 @@ export function transformScene({ id, versions = BOTH, heading, chunks, baseOrder
         w2 = r2.w.en2;
         B = A.slice();
         if (insert != null && newOrder.indexOf(insert) === 0) {
+          // 疑問文では、動くカードだけに目が行くよう、ほかのカードは動かさない
           B[insert] = A[newOrder[1]] - GAP - w2[insert];
-          // do / did が出てくる型は、主語から後ろを詰めて並べ直す（played → play で幅が変わるため）。
-          // be動詞・助動詞が動く型は、もとの場所を空欄として残すので並べ直さない。
-          if (!baseOrder.includes(insert)) {
-            let x = A[newOrder[1]];
-            newOrder.slice(1).forEach((i) => { B[i] = x; x += w2[i] + GAP; });
-          }
         } else {
           let x = A[newOrder[0]];
           newOrder.forEach((i) => { B[i] = x; x += w2[i] + GAP; });
@@ -242,8 +237,11 @@ export function transformScene({ id, versions = BOTH, heading, chunks, baseOrder
           r2.set(i, { x: B[i], w: r2.w.en2[i], y: Y2, lang: 1, colored: 1, label: 1, alt: 1, opacity: seg(t, TT.alt + 0.1, TT.alt + 0.4), lift: 230 * (1 - d), mark: pMark });
           return;
         }
+        // 先頭に入る型では、幅が変わってもカードの中心は動かさない（後ろのカードも動かない）
+        const front = insert != null && newOrder.indexOf(insert) === 0;
+        const xNow = front ? A[i] + (r2.w.en[i] - w) / 2 : mix(A[i], B[i], pMake);
         r2.set(i, {
-          x: mix(A[i], B[i], pMake), w, y: yCopy, lang: 1, colored: 1, label: 1, alt: pAlt,
+          x: xNow, w, y: yCopy, lang: 1, colored: 1, label: 1, alt: pAlt,
           opacity: pCopy, scale: 1 + 0.12 * Math.sin(Math.PI * pAlt), mark: pMark,
         });
       });
@@ -452,6 +450,135 @@ export function mistakeScene({ id, versions = BOTH, toc, no, bad, good, why, dur
       place(st.ok, st.goodEl, 6.7);
       const p = ease(seg(t, 8, 8.5));
       st.whyEl.style.opacity = p; st.whyEl.style.transform = `translate(-50%, ${(1 - p) * 16}px)`;
+    },
+  };
+}
+
+/**
+ * 図解：一般動詞の肯定文では do が見えないが、動詞の後ろに隠れている。
+ * 疑問文・否定文に切り替わるときに出てきて働く。最後に「隠れたdo」と名づける。
+ */
+export function hiddenDoIntroScene({ id = 'hidden-do-intro', versions = BOTH, toc }) {
+  const Y = [260, 490, 720], GAP = 26, SC = 0.85, PEEK = 96;
+  return {
+    id, versions, duration: 30, toc,
+    narration: [
+      { t: 0, text: '一般動詞の肯定文。<em>You play tennis.</em>　助動詞は、どこにも見えません。' },
+      { t: 4, text: 'でも実は、動詞の後ろに、<em>見えない do</em> がかくれています。' },
+      { t: 9, text: '疑問文では……do が前に出て、「質問の合図」として働きます。' },
+      { t: 15, text: '否定文では……do が not とくっつき、「〜しない」として働きます。' },
+      { t: 21.5, text: '肯定文では見えないけれど、疑問文・否定文で出てきて働く。' },
+      { t: 25.5, text: 'この見えない do を、「<em>隠れた do</em>」と呼びます。' },
+    ],
+    setup(root) {
+      const head = h('div', 'heading'); head.style.top = '100px'; head.textContent = '一般動詞の文には、助動詞がない？'; root.appendChild(head);
+      const mk = (y, chunks) => { const r = new ChunkRow(root, chunks, { y, gap: GAP, fontSize: 58 }); r.cards[0].card.style.zIndex = 1; return r; };
+      // 0: do（動くカード） 1: 主語 2: 動詞 3: 目的語
+      const A = mk(Y[0], [{ en: 'do', role: 'x' }, { en: 'You', role: 's' }, { en: 'play', role: 'v' }, { en: 'tennis.', role: 'o' }]);
+      const Q = mk(Y[1], [{ en: 'do', en2: 'Do', role: 'x' }, { en: 'You', en2: 'you', role: 's' }, { en: 'play', role: 'v' }, { en: 'tennis.', en2: 'tennis?', role: 'o' }]);
+      const N = mk(Y[2], [{ en: 'do', en2: "don't", role: 'x' }, { en: 'You', role: 's' }, { en: 'play', role: 'v' }, { en: 'tennis.', role: 'o' }]);
+      [A, Q, N].forEach((r) => r.cards.forEach((k, i) => { if (i > 0) k.card.style.zIndex = 2; }));
+      A.cards[0].card.style.borderStyle = 'dashed';
+      const w = A.w.en;
+      const xs = []; let x = 400;
+      [1, 2, 3].forEach((i) => { xs[i] = x; x += w[i] + GAP; });
+      const hide = xs[2] + (w[2] - w[0]) / 2;
+      const lab = (y, text, bg) => { const e = h('div', 'badge', text); e.style.left = '60px'; e.style.top = y + 38 + 'px'; e.style.background = bg; e.style.fontSize = '36px'; root.appendChild(e); return e; };
+      const lA = lab(Y[0], '肯定文', 'var(--sub)'), lQ = lab(Y[1], '疑問文', 'var(--x)'), lN = lab(Y[2], '否定文', 'var(--x)');
+      const side = (y, html) => { const e = h('div'); e.style.cssText = `position:absolute;left:1450px;top:${y + 30}px;font-size:34px;font-weight:900;line-height:1.35;`; e.innerHTML = html; root.appendChild(e); return e; };
+      const sA = side(Y[0] - 40, '<span style="color:var(--sub)">見えない do が</span><br>動詞の後ろに隠れている');
+      const sQ = side(Y[1], '前に出て<br><span style="color:var(--x)">「質問の合図」</span>');
+      const sN = side(Y[2], 'not とくっついて<br><span style="color:var(--x)">「〜しない」</span>');
+      const name = h('div', 'box'); name.style.cssText += 'left:360px;width:1200px;top:430px;padding:40px;text-align:center;z-index:6;font-size:60px;font-weight:900;';
+      name.innerHTML = 'この見えない do を<br><span style="color:var(--x);font-size:84px">「隠れた do」</span> と呼ぶ';
+      root.appendChild(name);
+      return { head, A, Q, N, xs, hide, lA, lQ, lN, sA, sQ, sN, name };
+    },
+    render({ head, A, Q, N, xs, hide, lA, lQ, lN, sA, sQ, sN, name }, t) {
+      fadeIn(head, t, 0);
+      const dim = 1 - 0.75 * ease(seg(t, 25.5, 26));
+      // 肯定文：最初は do が見えない。4秒すぎに、動詞の後ろからうっすらのぞく
+      const pk = ease(seg(t, 4.5, 5.3));
+      [1, 2, 3].forEach((i) => A.set(i, { x: xs[i], w: A.w.en[i], lang: 1, colored: 1, scale: SC, opacity: seg(t, 0.4 + i * 0.12, 0.8 + i * 0.12) * dim }));
+      A.set(0, { x: hide, w: A.w.en[0], lang: 1, colored: 1, scale: SC, lift: PEEK * pk, opacity: (0.25 + 0.4 * pk) * seg(t, 4.3, 4.6) * dim });
+      fadeIn(lA, t, 0.4); sA.style.opacity = seg(t, 5.5, 6) * dim; lA.style.opacity = Math.min(+lA.style.opacity, dim);
+      // 疑問文：do だけが先頭へ。ほかのカードは動かない
+      const row = (R, a, frontX, others, altAt, lbl, sd) => {
+        const pc = ease(seg(t, a, a + 0.8)), pm = ease(seg(t, a + 1.5, a + 3)), pa = ease(seg(t, altAt, altAt + 0.7));
+        others.forEach(([i, x]) => R.set(i, { x: mix(xs[i], x, pm) + (R.w.en[i] - mix(R.w.en[i], R.w.en2[i], pa)) / 2 * (x === xs[i] ? 1 : 0), w: mix(R.w.en[i], R.w.en2[i], pa), lang: 1, colored: 1, scale: SC, alt: pa, opacity: pc * dim }));
+        const lift = PEEK * (1 - ease(seg(t, a + 2, a + 3))) + 40 * Math.sin(Math.PI * seg(t, a + 1.5, a + 2.7));
+        R.cards[0].card.style.zIndex = t > a + 1.5 ? 3 : 1;
+        R.set(0, { x: mix(hide, frontX, pm), w: mix(R.w.en[0], R.w.en2[0], pa), lang: 1, colored: 1, scale: SC, alt: pa, lift: t < a + 1.5 ? PEEK * pc : lift, opacity: pc * dim });
+        lbl.style.opacity = seg(t, a, a + 0.5) * dim; sd.style.opacity = seg(t, altAt + 0.4, altAt + 0.9) * dim;
+      };
+      const wQ0 = Q.w.en2[0];
+      row(Q, 9, xs[1] - GAP - wQ0, [[1, xs[1]], [2, xs[2]], [3, xs[3]]], 12.5, lQ, sQ);
+      const wN0 = N.w.en2[0], shift = wN0 + GAP;
+      row(N, 15, xs[2], [[1, xs[1]], [2, xs[2] + shift], [3, xs[3] + shift]], 18.5, lN, sN);
+      const p = ease(seg(t, 25.8, 26.4));
+      name.style.opacity = p; name.style.transform = `scale(${0.9 + 0.1 * p})`;
+    },
+  };
+}
+
+/**
+ * 「かくれた do」の解説。一般動詞のカードの後ろに do / does / did がかくれていて、
+ * ふだんは見えないが、疑問文・否定文のときだけ前に出てくる。be動詞の文にはない。
+ */
+export function hiddenDoScene({ id = 'hidden-do', versions = BOTH, toc }) {
+  const ROWS = [
+    { y: 300, chunks: [{ en: 'I', role: 's' }, { en: 'do', role: 'x' }, { en: 'play', role: 'v' }, { en: 'tennis.', role: 'o' }], tag: 'I・you・複数 → <b>do</b>', peek: 8 },
+    { y: 540, chunks: [{ en: 'He', role: 's' }, { en: 'doe[s]', role: 'x' }, { en: 'play[s]', role: 'v' }, { en: 'tennis.', role: 'o' }], tag: 'he・she・it → <b>does</b>', peek: 11, mark: 13 },
+    { y: 780, chunks: [{ en: 'I', role: 's' }, { en: 'di[d]', role: 'x' }, { en: 'playe[d]', role: 'v' }, { en: 'tennis.', role: 'o' }], tag: '過去 → <b>did</b>', peek: 16, mark: 18 },
+  ];
+  const PEEK = 96, GAP = 26, SC = 0.85; // 文字が全部見える高さまでのぞかせる
+  return {
+    id, versions, duration: 31, toc,
+    narration: [
+      { t: 0, text: '<em>隠れた do</em> は、主語と時によって形が変わります。' },
+      { t: 3, text: 'どれも、一般動詞の後ろに隠れています。' },
+      { t: 8, text: 'I・you・2人以上のときは <em>do</em>。' },
+      { t: 11, text: 'he・she・it のときは <em>does</em>。plays の <em>s</em> は、does の <em>s</em>。' },
+      { t: 16, text: '過去のときは <em>did</em>。played の <em>d</em> は、did の <em>d</em>。' },
+      { t: 21, text: 'ふだんは見えませんが、<em>疑問文と否定文</em>のときだけ、前に出てきます。' },
+      { t: 26, text: 'be動詞の文には、隠れた do はありません。be動詞が自分で動きます。' },
+    ],
+    setup(root) {
+      const head = h('div', 'heading'); head.style.top = '110px'; head.textContent = '隠れた do の3つの形'; root.appendChild(head);
+      const rows = ROWS.map((d) => {
+        const row = new ChunkRow(root, d.chunks, { y: d.y, gap: GAP, fontSize: 58 });
+        row.cards.forEach((k, i) => { k.card.style.zIndex = i === 1 ? 1 : 2; });
+        // do を除いた3枚を左からならべ、do は動詞の真後ろに置く
+        let x = 300; const xs = [];
+        [0, 2, 3].forEach((i) => { xs[i] = x; x += row.w.en[i] + GAP; });
+        xs[1] = xs[2] + (row.w.en[2] - row.w.en[1]) / 2;
+        const tag = h('div', 'badge'); tag.innerHTML = d.tag; tag.style.left = '1250px'; tag.style.top = d.y + 38 + 'px'; tag.style.background = 'var(--x)'; tag.style.fontSize = '36px';
+        root.appendChild(tag);
+        return { row, xs, tag, d };
+      });
+      const box = h('div', 'box'); box.style.cssText += 'left:310px;width:1300px;top:420px;padding:34px 40px;text-align:center;z-index:5;';
+      box.innerHTML = `<div class="l1" style="font-size:50px;font-weight:900">疑問文・否定文のときだけ、<span style="color:var(--x)">前に出てくる！</span></div>
+        <div class="l2" style="font-size:40px;font-weight:900;margin-top:22px;color:var(--sub)">be動詞の文には、隠れた do はない</div>`;
+      root.appendChild(box);
+      return { head, rows, box, l1: box.querySelector('.l1'), l2: box.querySelector('.l2') };
+    },
+    render({ head, rows, box, l1, l2 }, t) {
+      fadeIn(head, t, 0);
+      const dim = 1 - 0.7 * ease(seg(t, 21, 21.6));
+      rows.forEach(({ row, xs, tag, d }, k) => {
+        const show = seg(t, 3 + k * 0.4, 3.5 + k * 0.4);
+        const pk = ease(seg(t, d.peek, d.peek + 0.8));
+        const mk = d.mark ? ease(seg(t, d.mark, d.mark + 0.6)) : 0;
+        row.chunks.forEach((_, i) => row.set(i, {
+          x: xs[i], w: row.w.en[i], lang: 1, colored: 1, label: 0, mark: mk,
+          opacity: (i === 1 ? seg(t, d.peek - 0.2, d.peek + 0.2) : show) * dim,
+          lift: i === 1 ? PEEK * pk : 0, scale: SC,
+        }));
+        tag.style.opacity = seg(t, d.peek + 0.5, d.peek + 1) * dim;
+      });
+      const p = ease(seg(t, 21.3, 21.9));
+      box.style.opacity = p; box.style.transform = `translateY(${(1 - p) * 20}px)`;
+      l2.style.opacity = seg(t, 26, 26.5);
     },
   };
 }
