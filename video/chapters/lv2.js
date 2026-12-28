@@ -1,8 +1,8 @@
-// 文法 Lv2　日本語と英語の違い：なぜあなたは英語がわからなくなるのか
+// 文法 Lv2　肯定文・疑問文・否定文の作り方（be動詞／一般動詞）
 import { h, ChunkRow, seg, ease, easeOutBack, fadeIn, ROLE } from '../engine/parts.js';
 import { titleScene, sectionScene, transformScene, fillBlankScene, answerScene } from '../engine/scenes.js';
 
-export const meta = { code: 'Lv2', title: '日本語と英語の違い　なぜあなたは英語がわからなくなるのか' };
+export const meta = { code: 'Lv2', title: '肯定文・疑問文・否定文の作り方（be動詞／一般動詞）' };
 // 英語式の言葉の入れ替えと、文型（一般動詞の文・be動詞の文）の切り替え
 // 右上の目次。scene.toc で今の項目（と表のマス）を光らせる
 meta.toc = [
@@ -439,7 +439,7 @@ const summary = {
 
 export const scenes = [
   titleScene({
-    kicker: '文法 Lv2', main: '日本語と英語の違い', sub: 'なぜあなたは英語がわからなくなるのか',
+    kicker: '文法 Lv2', main: '肯定文・疑問文・否定文の作り方', sub: 'be動詞／一般動詞',
     narration: [{ t: 1, text: 'なぜ英語がわからなくなるのか。カギは英語式の「入れ替え」です。' }],
   }),
   hook,

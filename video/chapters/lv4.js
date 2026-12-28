@@ -1,10 +1,10 @@
-// 文法 Lv4　be動詞と一般動詞
+// 文法 Lv4　be動詞と一般動詞の見分け方（「です」のわな）
 import { h, seg, ease, mix, fadeIn } from '../engine/parts.js';
 import { titleScene, sectionScene, fillBlankScene } from '../engine/scenes.js';
 import { BOTH, FULL, C, col, script, rowsScene, tableScene, mistakeScene, summaryScene, change } from './lv4-common.js';
 
 export const meta = {
-  code: 'Lv4', title: 'be動詞と一般動詞　どちらを使う？',
+  code: 'Lv4', title: 'be動詞と一般動詞の見分け方（「です」のわな）',
   toc: [
     { key: '1', label: '「です」のわな' }, { key: '2', label: '見分け方' },
     { key: '3', label: '形の変わり方' }, { key: '4', label: '練習' }, { key: '5', label: 'まとめ' },
@@ -112,6 +112,6 @@ const summary = summaryScene({
   say: ['まとめ。「主語 ＝ 後ろ」と言えたら be動詞。言えなければ一般動詞。', '日本語の「です」につられず、意味で見分けましょう。'],
 });
 export const scenes = [
-  titleScene({ kicker: '文法 Lv4', main: 'be動詞と一般動詞', sub: 'どちらを使う？', narration: [{ t: 1, text: '文法レベル4。be動詞と一般動詞の見分け方です。' }] }),
+  titleScene({ kicker: '文法 Lv4', main: 'be動詞と一般動詞の見分け方', sub: '「です」のわな', narration: [{ t: 1, text: '文法レベル4。be動詞と一般動詞の見分け方です。' }] }),
   trap, sec2, beUses, genUses, sort, bad1, bad2, sec3, forms, past, sec4, ...P, summary,
 ];
