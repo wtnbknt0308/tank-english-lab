@@ -170,6 +170,47 @@ table.ft td.ak.hid{color:transparent}
 }
 @media (max-width:600px){main{padding:12px}.grade button{font-size:13px}.page{zoom:.46}}
 .ref.sm{gap:2mm}.ref.sm .c{padding:1mm 1.5mm;gap:1.5mm}.ref.sm .c svg{width:24mm}.ref.sm .c .e{font-size:10.5pt}.ref.sm .c .j{font-size:9pt}.ref.sm .c .x{font-size:7.3pt;line-height:1.3}
+/* video-linked workbook */
+.page.wb{height:297mm;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:9mm 11mm 8mm}
+.wbh{display:flex;align-items:center;gap:3mm;background:var(--wc);color:#fff;border-radius:3mm;padding:1.6mm 4mm;margin:1mm 0 2mm}
+.wbh .lno{font-family:var(--fe);font-weight:900;font-size:15pt;background:#fff;color:var(--wc);border-radius:2mm;padding:0 2.5mm}
+.wbh .tt{font-size:14pt;font-weight:900;flex:1}.wbh small{font-size:10pt;opacity:.9}
+.wbh .akey{background:#c0392b;color:#fff;font-weight:900;border-radius:2mm;padding:0 3mm;border:2px solid #fff}
+.vbadge{border:2px solid var(--wc);border-radius:3mm;padding:1.5mm 3mm;font-size:9pt;display:flex;gap:3mm;align-items:center;line-height:1.5}
+.vbadge .pl{background:var(--wc);color:#fff;border-radius:50%;width:9mm;height:9mm;display:flex;align-items:center;justify-content:center;font-size:13pt;flex:none}
+.vbadge>div:nth-child(2){flex:1}.vbadge .nm2{color:#444;font-size:8.5pt}
+.vbadge .ch{display:inline-block;background:#eee;border-radius:1mm;padding:0 1.2mm;margin-right:1mm;font-weight:900}
+.vbadge .cb{font-size:9pt;font-weight:700;white-space:nowrap}
+.sec{margin-top:2.6mm}.sec.grow{flex:1;display:flex;flex-direction:column}
+.sec h3{font-size:11pt;margin:0 0 1.6mm;border-left:5px solid var(--wc);padding-left:2mm;line-height:1.3}
+.memo{margin:0;padding-left:6mm;font-size:10.5pt;line-height:2.0}
+.memo li::marker{font-weight:900;color:var(--wc)}
+.bl{display:inline-block;border-bottom:1.5px solid #333;text-align:center;color:#c0392b;font-weight:800;line-height:1.35;margin:0 .5mm}
+.bl.h{color:transparent}
+.wbp{gap:2.4mm}.wbp .c{padding:1.2mm}.wbp .c .ln{height:7mm;font-size:10pt}
+.chs{display:grid;gap:1.2mm 4mm;font-size:10.5pt}
+.chq{display:flex;gap:2mm;align-items:baseline;border-bottom:1px dotted #bbb;padding:1mm 0}
+.no{display:inline-block;min-width:5.5mm;height:5.5mm;border-radius:50%;background:#eee;text-align:center;font-size:8.5pt;font-weight:900;line-height:5.5mm;flex:none}
+.opt{display:inline-block;padding:0 1.6mm;border:2px solid transparent;border-radius:5mm}.opt.ok{border-color:#c0392b;color:#c0392b;font-weight:800}
+.wq{display:grid;gap:0 5mm;font-size:10.5pt}
+.wr{display:flex;align-items:flex-end;gap:2mm;border-bottom:1px solid #999;min-height:9.5mm;padding:1mm 0}
+.wr .q{flex:none;max-width:58%;align-self:center}.wr .w{flex:1;color:#c0392b;font-weight:800;padding-left:2mm}
+.wq.stack .wr{flex-wrap:wrap}.wq.stack .wr .q{max-width:none;flex:1 1 100%}
+table.rec{width:100%;border-collapse:collapse;font-size:9.5pt;text-align:center}
+table.rec th,table.rec td{border:1.5px solid #888;padding:1.4mm 1mm}table.rec th{background:#f3f3f3}table.rec td{height:8mm;color:#aaa}
+table.rec td.l{text-align:left;color:#222;font-weight:700}table.rec td.ok{font-size:15pt;color:#ccc}
+.wbf{margin-top:auto;padding-top:2mm;display:flex;justify-content:space-between;align-items:center;font-size:9pt;color:#555;border-top:1.5px dashed #bbb}
+.wbf .sc2{border:1.5px solid #222;border-radius:2mm;padding:1mm 4mm;color:#222;font-size:10pt}
+.ptab{display:inline-block;border:2px solid #ccc;border-radius:2mm;padding:0 2mm;margin:0 1mm}
+.wq.stack .wr .q{flex:1 1 calc(100% - 8mm)}
+.sec.grow .wq{flex:1;grid-auto-rows:1fr}
+.cpy{font-size:10.5pt;line-height:1.7;background:#f6f6f6;border-radius:2mm;padding:1mm 3mm}
+.cpy .en{font-weight:800}
+.rule{flex:1;min-height:11mm;margin-top:1mm;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(11mm - .35mm),#999 calc(11mm - .35mm),#999 11mm)}
+.wblinks{background:#fff;border-radius:14px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.6}
+.wblinks>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.wblinks button{font:inherit;font-weight:700;border:2px solid var(--ac);background:#fff;border-radius:10px;padding:4px 10px;cursor:pointer;text-align:left}
+.wblinks button small{display:block;font-weight:500;color:#777;font-size:11px}
 </style></head><body>
 <script>
 /* ===== SVG illustration kit (shared) — viewBox 0 0 240 160, local figures drawn bottom-center at (0,0) ===== */
@@ -295,6 +336,44 @@ const PRINT = {
     let h = pages.map((cs, pi) => `<div class="page">${PRINT.head(title, ins.sub)}<div class="pins">${ins.text}</div>${g(cs, pi * per, fmt === 'ans')}${fmt === 'fold' ? strip(cs, pi * per) : ''}<div class="score">○　　/ ${cs.length}</div></div>`).join('');
     if (fmt === 'key') h += pages.map((cs, pi) => `<div class="page">${PRINT.head(title + '【解答】', ins.sub)}${g(cs, pi * per, true)}</div>`).join('');
     return h;
+  }
+  ,
+  // ---- video-linked workbook (問題集): each lesson = exactly 2 A4 pages ----
+  seed(str) { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) >>> 0; return () => ((h = (h * 1103515245 + 12345) >>> 0) / 4294967296); },
+  mix(a, key) { const r = PRINT.seed(key), b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; },
+  bl(s, show) {
+    return String(s).replace(/\{([^}]+)\}/g, (_, a) => { const w = [...a.replace(/<[^>]+>/g, '')].reduce((n, c) => n + (/[\x00-\x7f]/.test(c) ? .58 : 1.05), 0);
+      return `<span class="bl${show ? '' : ' h'}" style="min-width:${(Math.max(2.6, w) + 1.4).toFixed(1)}em">${a}</span>`; });
+  },
+  vlink(sc) {
+    const st = []; let t = 0; APP.scenes.forEach(s => { st.push(t); t += s.d; });
+    const f = x => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`, [a, b] = sc;
+    return { range: a === b ? `場面 ${a + 1}` : `場面 ${a + 1}〜${b + 1}`, time: `${f(st[a])}〜${f(st[b] + APP.scenes[b].d)}`, names: APP.scenes.slice(a, b + 1).map((s, i) => `<span class="ch">${a + i + 1}</span>${s.t}`).join('　') };
+  },
+  block(b, show, n0) {
+    const H = b.h ? `<h3>${b.h}</h3>` : '';
+    const st = b.grow ? ' grow' : '';
+    if (b.t === 'memo') return `<div class="sec${st}">${H}<ol class="memo">${b.lines.map(l => `<li>${PRINT.bl(l, show)}</li>`).join('')}</ol></div>`;
+    if (b.t === 'pics') return `<div class="sec${st}">${H}<div class="pg wbp" style="grid-template-columns:repeat(${b.cols || 5},1fr)">${b.cells.map((c, i) => `<div class="c"><div class="n">${i + 1}</div>${c.img}${c.hint ? `<div class="hn">${c.hint}</div>` : ''}<div class="ln">${show ? c.a : ''}</div></div>`).join('')}</div></div>`;
+    if (b.t === 'choice') return `<div class="sec${st}">${H}<div class="chs" style="grid-template-columns:repeat(${b.cols || 1},1fr)">${b.items.map((it, i) => `<div class="chq"><span class="no">${i + 1}</span><span>${it.q}　（ ${it.opts.map(o => `<span class="opt${show && o === it.a ? ' ok' : ''}">${o}</span>`).join(' ・ ')} ）${it.after ? `<span class="en">${it.after}</span>` : ''}</span></div>`).join('')}</div></div>`;
+    if (b.t === 'write') return `<div class="sec${st}">${H}<div class="wq ${b.cls || ''}" style="grid-template-columns:repeat(${b.cols || 1},1fr)">${b.items.map((it, i) => `<div class="wr" style="${b.rh ? `min-height:${b.rh}mm` : ''}"><span class="no">${i + 1}</span><span class="q">${it.q}</span><span class="w">${show ? it.a : ''}</span></div>`).join('')}</div></div>`;
+    if (b.t === 'record') return `<div class="sec${st}">${H}<table class="rec"><tr><th></th>${['1回目', '2回目', '3回目'].map(x => `<th>${x}<br><small>月/日・点数</small></th>`).join('')}<th>合格<br><small>90点〜</small></th></tr>${b.rows.map(r => `<tr><td class="l">${r}</td><td>／　　点</td><td>／　　点</td><td>／　　点</td><td class="ok">☆</td></tr>`).join('')}</table></div>`;
+    if (b.t === 'copy') return `<div class="sec grow">${H}<div class="cpy">${b.lines.map(l => `<div>${l}</div>`).join('')}</div><div class="rule"></div></div>`;
+    if (b.t === 'html') return `<div class="sec${st}">${H}${b.html}</div>`;
+    return '';
+  },
+  count(bs) { return bs.reduce((n, b) => n + (b.t === 'pics' ? b.cells.length : ['choice', 'write'].includes(b.t) ? b.items.length : b.t === 'memo' ? (b.lines.join('').match(/\{/g) || []).length : 0), 0); },
+  wb(L, fmt) {
+    const v = PRINT.vlink(L.sc), c = L.color || 'var(--ac)';
+    const pg = (show, two) => {
+      const bs = two ? L.p2 : L.p1, n = PRINT.count(bs);
+      const band = `<div class="wbh"><span class="lno">Lesson ${L.no}</span><span class="tt">${L.title}${two ? '　<small>確認問題</small>' : '　<small>動画ノート</small>'}</span>${show ? '<span class="akey">解答</span>' : ''}</div>`;
+      const vb = two ? `<div class="vbadge"><span>💡 <b>わからなかったら</b> 解説動画の <b>${v.range}</b>（${v.time}）をもう一度見よう。　自己採点：○＝すぐできた　△＝迷った　×＝できなかった</span></div>`
+        : `<div class="vbadge"><b class="pl">▶</b><div><b>解説動画を見ながら書きこもう</b>　${v.range}（${v.time}）<br><span class="nm2">${v.names}</span></div><div class="cb">□ 1回目<br>□ 2回目</div></div>`;
+      return `<div class="page wb" style="--wc:${c}">${PRINT.head(L.book, two ? '動画で学んだことを確認しよう' : '動画を見る → 書きこむ → 声に出す')}${band}${vb}${bs.map(b => PRINT.block(b, show)).join('')}<div class="wbf"><span>${two ? (L.tip || '×の問題は動画をもう一度見てから解き直そう。') : '書きこんだら、ノートを見ないで声に出して言ってみよう。'}</span><span class="sc2">○　　／ ${n}</span></div></div>`;
+    };
+    const pages = show => pg(show, false) + pg(show, true);
+    return fmt === 'ans' ? pages(true) : fmt === 'key' ? pages(false) + pages(true) : pages(false);
   }
 };
 
@@ -522,9 +601,125 @@ const APP = (() => {
       render: f => PRINT.fold('STEP5 日本語→前置詞句', ins('日本語を英語の前置詞句に直そう。前置詞から書き始める！'), PH.map(p => ({ q: p.ja, a: `<span class="en">${p.en}</span>` })), f, 21) },
   ];
 
+  /* --- video-linked workbook (問題集) --- */
+  const BOOK = '前置詞・前置詞句 問題集';
+  const E = s => `<span class="en">${s}</span>`;
+  const PR = (g, ens) => ens.map(e => PREPS.find(p => p.g === g && p.en === e));
+  const phOf = ens => PH.filter(h => ens.includes(h.p));
+  const phByS = ks => ks.map(k => PH.find(h => h.s === k));
+  const dia = ps => ps.map(p => ({ img: D[p.d](), hint: p.img, a: E(p.en) }));
+  const phPic = hs => hs.map(h => ({ img: S[h.s](), hint: h.ja, a: `<span class="en" style="font-size:9pt">${h.en}</span>` }));
+  const copy = hs => ({ t: 'copy', h: '③ 前置詞句を書き写して、イラストを思い浮かべながら声に出そう', lines: [hs.map(h => `${E(h.en)} <small>${h.ja}</small>`).join('　/　')] });
+  const ALL = PREPS.map(p => p.en).filter((x, i, a) => a.indexOf(x) === i);
+  const chP = (hs, pool, key) => hs.filter(h => h.en.startsWith(h.p + ' ')).map((h, k) => ({ q: `${h.ja}　→`, opts: PRINT.mix([h.p, ...PRINT.mix(pool.filter(x => x !== h.p), key + k).slice(0, 2)], key + 'o' + k).map(E), a: E(h.p), rest: h.en.slice(h.p.length) })).map(c => ({ ...c, tail: c.rest }));
+  const prac = (ps, hs, key, pool) => {
+    const a = PRINT.mix(ps, key).slice(0, 10), b = PRINT.mix(hs, key + 'b').slice(0, 6), c = PRINT.mix(hs, key + 'c').slice(0, 5);
+    return [
+      { t: 'write', h: 'A　1対1で言いかえよう（英語 ⇄ 日本語）', cols: 2, items: a.map((p, k) => k % 2 ? { q: p.ja, a: E(p.en) } : { q: E(p.en), a: p.ja }) },
+      { t: 'choice', h: 'B　日本語に合う前置詞を選んで○をつけよう', items: chP(b, pool || ps.map(p => p.en), key).map(c => ({ q: c.q, opts: c.opts, a: c.a, after: c.tail })) },
+      { t: 'pics', h: 'C　イラストを見て、前置詞句を英語で書こう（3秒で言えたら合格）', cols: 5, cells: phPic(c) },
+    ];
+  };
+  const PLACE = PREPS.filter(p => p.g === 'place'), MOVE = PREPS.filter(p => p.g === 'move'), TIME = PREPS.filter(p => p.g === 'time');
+  const L2 = PR('place', ['in', 'on', 'at', 'under', 'over', 'above', 'below']), L3 = PR('place', ['by', 'near', 'next to', 'between', 'among', 'behind', 'in front of', 'around', 'against']);
+  const placePH = ens => PH.filter(h => ens.includes(h.p) && !TIME.some(t => t.d === h.s) && !['into', 'onto', 'out of', 'off', 'past', 'across', 'through', 'along', 'up', 'down', 'toward', 'from / to'].includes(h.p) && !['overriver', 'overfence', 'underbridge', 'aroundtree'].includes(h.s));
+  const workbook = [
+    { no: 1, title: '前置詞とは・語順は日本語と逆', sc: [1, 2], color: '#14a3b8',
+      p1: [
+        { t: 'memo', h: '① 動画を見ながら（　）をうめよう', lines: [
+          '前置詞は、{名詞} の前に置く言葉。',
+          `${E('on')} と ${E('the desk')} を合わせると ${E('{on the desk}')}。「{机の上に}」という意味のかたまりになる。`,
+          'この「前置詞＋名詞」のかたまりを {前置詞句} という。{場所}・{動き}・{時} をあらわす。',
+          '日本語では「机の 上に」と、「上に」が {後ろ} に来る。',
+          `英語では ${E('on the desk')}。{前置詞} が前に来る。`,
+          'だから英語にするときは、{前置詞から} 言い始めるのがコツ。',
+        ] },
+        { t: 'pics', h: '② イラストを見て、日本語に合う前置詞句を英語で書こう', cols: 5, cells: phPic(phByS(['inbox', 'ondesk', 'undertable', 'onwall', 'atbusstop'])) },
+        copy(phByS(['inbox', 'ondesk', 'undertable'])),
+      ],
+      p2: [
+        { t: 'choice', h: 'A　正しい語順の英語を選んで○をつけよう', items: phByS(['inbox', 'ondesk', 'undertable', 'nearstation', 'bywindow', 'inpark']).map((h, k) => { const [p, ...r] = [h.p, h.en.slice(h.p.length + 1)]; const bad = E(`${r} ${p}`), good = E(h.en); return { q: h.ja, opts: k % 2 ? [bad, good] : [good, bad], a: good }; }) },
+        { t: 'write', h: 'B　日本語を前置詞句にしよう（前置詞から書き始める！）', cols: 2, items: phByS(['behinddoor', 'infrontschool', 'nexttodoor', 'insky', 'onbench', 'against', 'between', 'among']).map(h => ({ q: h.ja, a: E(h.en) })) },
+        { t: 'write', h: 'C　英語の前置詞句を日本語にしよう', cols: 2, grow: true, items: phByS(['aboveclouds', 'topmountain', 'onwall', 'atbusstop', 'underbridge', 'bywindow']).map(h => ({ q: E(h.en), a: h.ja })) },
+      ] },
+    { no: 2, title: 'in・on・at と 上・下', sc: [3, 4], color: '#14a3b8',
+      p1: [
+        { t: 'memo', h: '① 動画を見ながら（　）をうめよう', lines: [
+          '箱は {名詞}（基準）、ボールは {もの}。位置関係でイメージする。',
+          `${E('in')} は「{囲まれた中}」。${E('on')} は「{くっついている}」。壁にくっついていても ${E('on')}。`,
+          `${E('at')} は「ここ」という {1点}。${E('at the bus stop')}「{バス停で}」。`,
+          `${E('under')} は「{真下}」（おおわれて）。${E('over')} は「上を {おおう弧}」。越えていくときにも使う。`,
+          `${E('above')} は「{離れて上の方}」、${E('below')} は「{離れて下の方}」。`,
+        ] },
+        { t: 'pics', h: '② イメージ図を見て、前置詞を英語で書こう', cols: 4, cells: dia(L2) },
+        copy(phByS(['inbox', 'onwall', 'atbusstop', 'aboveclouds'])),
+      ],
+      p2: prac(L2, placePH(['in', 'on', 'at', 'under', 'over', 'above']).concat(phByS(['underbridge', 'overriver'])), 'p2', ['in', 'on', 'at', 'under', 'over', 'above', 'below']) },
+    { no: 3, title: 'そば・間・前後', sc: [5, 5], color: '#14a3b8',
+      p1: [
+        { t: 'memo', h: '① 動画を見ながら（　）をうめよう', lines: [
+          `${E('by')} は「{すぐそば}」、${E('near')} は「{少し離れて近く}」、${E('next to')} は「{となり}」。`,
+          `${E('between')} は「{2つの間}」、${E('among')} は「{3つ以上の中}」。`,
+          `${E('behind')} は「{後ろ}」、${E('in front of')} は「{前}」、${E('around')} は「{ぐるりと周り}」。`,
+          `${E('against')} は「{もたれて}」。押しつける・寄りかかるイメージ。`,
+        ] },
+        { t: 'pics', h: '② イメージ図を見て、前置詞を英語で書こう', cols: 5, cells: dia(L3) },
+        copy(phByS(['between', 'among', 'behinddoor', 'infrontschool'])),
+      ],
+      p2: prac(L3, placePH(['by', 'near', 'next to', 'between', 'among', 'behind', 'in front of', 'against']).concat(phByS(['aroundtree'])), 'p3') },
+    { no: 4, title: '動きの前置詞', sc: [6, 7], color: '#ff7a3d',
+      p1: [
+        { t: 'memo', h: '① 動画を見ながら（　）をうめよう', lines: [
+          `${E('into')} は「{外から中へ}」、${E('out of')} は「{中から外へ}」。`,
+          `${E('onto')} は「動いて {上にのる}」、${E('off')} は「くっついていた所から {離れる}」。`,
+          `${E('up')} は「{上へ}」、${E('down')} は「{下へ}」。${E('across')} は「平面を {こちらから向こうへ}」。`,
+          `${E('through')} は「中を {通り抜けて}」、${E('along')} は「細長いものに {沿って}」。`,
+          `${E('from')} は「{スタート}」、${E('to')} は「{ゴール}」、${E('toward')} は「{方向だけ}」（着かなくてもOK）。`,
+        ] },
+        { t: 'pics', h: '② イメージ図を見て、前置詞を英語で書こう', cols: 5, cells: dia(MOVE).slice(0, 10) },
+        copy(phByS(['intoroom', 'acrossstreet', 'throughtunnel', 'towardsea'])),
+      ],
+      p2: prac(MOVE, PH.filter(h => MOVE.some(m => m.en === h.p) || h.p === 'from / to'), 'p4') },
+    { no: 5, title: '時の前置詞 ＋ イラストから瞬時に英語', sc: [8, 9], color: '#2fae6b',
+      p1: [
+        { t: 'memo', h: '① 動画を見ながら（　）をうめよう', lines: [
+          `時にも同じイメージが使える。${E('at')} は時の {1点} で「{7時に}」→ ${E('{at} seven')}`,
+          `${E('on')} は特定の {1日} で「日曜日に」→ ${E('{on} Sunday')}。${E('in')} は長い {期間} の中で「7月に」→ ${E('{in} July')}`,
+          `小さい順に ${E('{at}')} → ${E('{on}')} → ${E('{in}')} と覚える。`,
+          'イラストを見たら、{3秒} 以内に前置詞句を言う。ネコがテーブルの下に → <span class="en">{under the table}</span>！',
+          '人が通りを横切っている → <span class="en">{across the street}</span>！　日本語に直さず、{イメージ} から直接英語を出す。',
+        ] },
+        { t: 'pics', h: '② イメージ図を見て、前置詞を英語で書こう', cols: 6, cells: dia(TIME) },
+        copy(phByS(['tat', 'ton', 'tin', 'beforedinner', 'duringvacation'])),
+      ],
+      p2: [
+        { t: 'write', h: 'A　1対1で言いかえよう（英語 ⇄ 日本語）', cols: 2, items: TIME.map((p, k) => k % 2 ? { q: p.ja, a: E(p.en) } : { q: E(p.en), a: p.ja }) },
+        { t: 'choice', h: 'B　日本語に合う前置詞を選んで○をつけよう', items: chP(phOf(['at', 'on', 'in', 'before', 'after', 'during']).filter(h => TIME.some(t => t.d === h.s) || ['beforedinner', 'afterschool', 'duringvacation'].includes(h.s)), ['at', 'on', 'in', 'before', 'after', 'during'], 'p5').map(c => ({ q: c.q, opts: c.opts, a: c.a, after: c.tail })) },
+        { t: 'pics', h: 'C　瞬間英作：イラストを見て、3秒で前置詞句を言ってから書こう', cols: 5, cells: phPic(phByS(['undertable', 'acrossstreet', 'outofcar', 'upstairs', 'alongriver', 'pastshop', 'overfence', 'ontotable', 'nearstation', 'afterschool'])) },
+      ] },
+    { no: 6, title: '練習・チェックのしかた ＋ まとめテスト', sc: [10, 13], color: '#8e5bd6',
+      p1: [
+        { t: 'memo', h: '① 動画を見ながら（　）をうめよう', lines: [
+          'アプリの「練習」タブで STEP 1 から順に進める。STEP 1 と 2 は、前置詞と日本語の {1対1}。',
+          'STEP 3 は {イメージ図} を見て前置詞を言う。STEP 4 はイラストを見て {3秒} 以内に前置詞句を言う「{瞬間英作}」。',
+          'STEP 5 は {日本語} を見て前置詞句を言う。どのSTEPも、必ず {声に出す}。',
+          '3秒以内に言えたら {○}、答えが出てから言えたら {△}、言えなかったら {×}。',
+          '{90} 点以上で合格。合格したら、答えの表示を {2秒} にしてもっと速く。',
+          'プリントは、ページ下の答えを点線で {折って} 隠す。終わったら開いて {赤ペン} で丸つけ。',
+        ] },
+        { t: 'record', h: '② 学習の記録（アプリやプリントで練習したら書こう）', rows: ['STEP 1　前置詞 英→日', 'STEP 2　前置詞 日→英', 'STEP 3　イメージ図→前置詞', 'STEP 4　イラスト→前置詞句', 'STEP 5　日本語→前置詞句'] },
+        { t: 'html', h: '③ ペア練習のしかた', html: '<div style="font-size:10pt;line-height:1.8">1人がイラストを指さす → もう1人が <b>3秒以内</b> に前置詞句を言う → 交代。言えなかったものに✓をつけて、あとで一覧のイメージ図と動画で復習しよう。</div>' },
+      ],
+      p2: [
+        { t: 'write', h: 'A　日本語に合う前置詞を英語で書こう（各2点）', cols: 2, items: PRINT.mix(PREPS.filter(p => p.g !== 'time'), 'test').slice(0, 17).concat(TIME.slice(0, 3)).map(p => ({ q: `${p.ja}${p.g === 'time' ? '　<small>（時）</small>' : ''}`, a: E(p.en) })) },
+        { t: 'pics', h: 'B　イラストを見て、前置詞句を英語で書こう（各6点）', cols: 5, cells: phPic(PRINT.mix(PH, 'test2').slice(0, 10)) },
+      ], tip: '100点満点。80点以上ならOK！×の問題は Lesson にもどって、動画とアプリでくり返そう。' },
+  ].map(L => ({ ...L, book: BOOK }));
+  prints.push(...workbook.map(L => ({ id: 'wb' + L.no, label: `📘 問題集 Lesson ${L.no}　${L.title}`, desc: '解説動画とセットの問題集。1枚目＝動画ノート（動画を見ながら穴うめ）、2枚目＝確認問題。', render: f => PRINT.wb(L, f) })));
+
   return {
     id: 'preposition', title: '前置詞イメージマスター', sub: '前置詞のイメージ → 前置詞句 → イラストを見て瞬時に英語',
-    theme: { ac: '#14a3b8', ac2: '#ff7a3d' }, scenes, renderList, modes, prints,
+    theme: { ac: '#14a3b8', ac2: '#ff7a3d' }, scenes, renderList, modes, prints, workbook,
     practiceGuide: `<b>STEP 1 → 5</b> の順に進もう。どの練習も <b>①声に出して言う → ②「答えを見る」→ ③○△×で自己採点</b>。<br>STEP 3・4 は<b>3秒で答えが自動表示</b>（瞬間英作）。答えが出る前に言えたら○。90点以上で次のSTEPへ。`
   };
 })();
@@ -581,6 +776,7 @@ const APP = (() => {
      <div class="vctl"><button id="vplay">▶ 再生</button><button id="vprev">⏮</button><button id="vnext">⏭</button><button id="vre">↺ 最初から</button>
        <button id="vnar" title="ブラウザの音声で読み上げ">🔊 ナレーション</button><button id="vcap" class="on">字幕</button><button id="vfull">⛶ 全画面</button><span class="time" id="vtime"></span></div>
      <div class="chapters" id="chapters"></div>
+     ${APP.workbook ? `<div class="wblinks"><b>📘 問題集との対応</b>（ボタンでその場面から再生 → 見終わったら問題集の Lesson を解こう）<div>${APP.workbook.map(L => `<button data-s="${L.sc[0]}">L${L.no} ${L.title}<small>場面${L.sc[0] + 1}${L.sc[1] > L.sc[0] ? '〜' + (L.sc[1] + 1) : ''}</small></button>`).join('')}</div></div>` : ''}
      <p class="note vnote">💡 <b>ナレーション</b>をONにすると、ブラウザの音声で字幕を読み上げます（日本語は日本語音声、英語は英語音声）。<br>
      ⌨ スペース：再生/一時停止 ・ ← →：前/次の場面。 同じ動画のMP4版は <b>videos/${APP.id}-explainer.mp4</b>（字幕入り・無音）にあります。</p>
    </section>
@@ -667,6 +863,7 @@ const APP = (() => {
   function f2(x) { return `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`; }
   $('#vprog').innerHTML += SC.map((s, i) => s.t && i ? `<s style="left:${startAt[i] / total * 100}%"></s>` : '').join('');
   document.querySelectorAll('#chapters button').forEach(b => b.onclick = () => { V.show(+b.dataset.i); V.play(); });
+  document.querySelectorAll('.wblinks button').forEach(b => b.onclick = () => { V.show(+b.dataset.s); V.play(); });
   $('#vprog').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width * total; let k = 0; startAt.forEach((s, i) => { if (x >= s) k = i; }); V.show(k); V.play(); };
   $('#vplay').onclick = () => V.playing ? V.pause() : V.play();
   $('#vprev').onclick = () => { V.show(V.i - 1); if (V.playing) V.play(); };

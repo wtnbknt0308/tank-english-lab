@@ -242,9 +242,121 @@ const APP = (() => {
       render: f => PRINT.grid('STEP5 状況→質問を作ろう', ins('イラストと🗣の答えを見て、その答えになる質問を英語で書こう。'), SIT.map(s => ({ img: ICON(s.ic), hint: `🗣 <span class="en">“${s.said}”</span>`, a: `<span class="en" style="font-size:9pt">${s.q}</span>` })), f, 4, 12) },
   ];
 
+  /* --- video-linked workbook (問題集) --- */
+  const BOOK = '疑問詞＋疑問詞句 問題集';
+  const E = s => `<span class="en">${s}</span>`;
+  const byEn = en => ITEMS.find(i => i.en === en);
+  const pick = (ens) => ens.map(byEn);
+  const ord = (sent, key) => { const w = sent.replace(/[?.!,]$/, '').split(' '); const m = PRINT.mix(w.map(x => x.toLowerCase().replace(/^i$/, 'I')), key); return { q: `（ ${E(m.join(' / '))} ）`, a: E(sent) }; };
+  const choiceAns = (it, pool, key) => { const w = it.kc.split(' ')[0]; return { q: `🗣 ${E(it.ans)}`, opts: PRINT.mix([w, ...PRINT.mix(pool.filter(x => x !== w), key).slice(0, 2)], key + 'o').map(E), a: E(w) }; };
+  const pic = (it, mode) => ({ img: ICON(it.ic), hint: mode === 'ja' ? it.ja : `<span class="en">${blankP(it)}</span>`, a: E(mode === 'ja' ? it.en : it.kc) });
+  // generic practice page for a group of items
+  const prac = (its, key) => {
+    const a = PRINT.mix(its, key).slice(0, 10), b = PRINT.mix(its, key + 'b').slice(0, 6), c = PRINT.mix(its, key + 'c').slice(0, 4);
+    return [
+      { t: 'write', h: 'A　1対1で言いかえよう（英語 ⇄ 日本語）', cols: 2, items: a.map((i, k) => k % 2 ? { q: i.ja, a: E(i.en) } : { q: E(i.en), a: i.ja }) },
+      { t: 'write', h: 'B　＿＿に入る疑問詞句を書こう', items: b.map(i => ({ q: `${E(blankP(i))}<br><small style="color:#666">${i.exJa}</small>`, a: E(i.kc) })) },
+      { t: 'write', h: 'C　日本語を英語の質問文にしよう（疑問詞句は文の先頭！）', grow: true, cls: 'stack', items: c.map(i => ({ q: i.exJa, a: E(i.ex) })), rh: 15 },
+    ];
+  };
+  const copy = (ens, h) => ({ t: 'copy', h: h || '③ 動画の例文を書き写して、声に出して言おう', lines: pick(ens).map(i => `${E(i.ex)}　<small>${i.exJa}</small>`) });
+  const workbook = [
+    { no: 1, title: '5W1H と疑問詞のルール', sc: [1, 3], color: '#ff7a3d',
+      p1: [
+        { t: 'memo', h: '① 動画を見ながら（　）をうめよう', lines: [
+          'たずねるときの「起点」になる6つの言葉を {5W1H} という。',
+          `${E('What')}「{何}」 ${E('Who')}「{誰}」 ${E('When')}「{いつ}」 ${E('Where')}「{どこ}」 ${E('Why')}「{なぜ}」 ${E('How')}「{どう}」`,
+          `仲間： ${E('Which')}「{どちら}」　${E('Whose')}「{誰の}」`,
+          'ルール① 疑問詞は文の {いちばん前} に置く。',
+          `「何色が好き？」なら ${E('what')} だけでなく ${E('{what color}')} を {かたまり} で前に出す。`,
+          'このかたまりを {疑問詞句} という。「疑問詞＋α」で、たずねる内容がくわしくなる。',
+          `ルール② 1語の疑問詞を「起点」に、後ろに言葉をつけて {広げる}。${E('What')}＋名詞＝「{何の～}・どんな～」`,
+        ] },
+        { t: 'pics', h: '② イラストを見て、疑問詞を英語で書こう', cols: 4, cells: pick(['what', 'who', 'when', 'where', 'why', 'how（方法）', 'which', 'whose']).map(i => ({ img: ICON(i.ic), hint: i.ja, a: E(i.kc.split(' ')[0]) })) },
+        copy(['what color', 'where ～ from']),
+      ],
+      p2: [
+        { t: 'choice', h: 'A　🗣の答えになる質問の疑問詞を選んで○をつけよう', items: pick(['what', 'who', 'when', 'where', 'why', 'which', 'how', 'whose ＋名詞']).map((i, k) => choiceAns(i, ['What', 'Who', 'Whose', 'When', 'Where', 'Why', 'How', 'Which'], 'l1' + k)) },
+        { t: 'write', h: 'B　（　）の語を並べかえて、正しい質問文にしよう', items: ['What color do you like?', 'Where are you from?', 'When is your birthday?', 'Who plays the piano?', 'How old are you?'].map((x, k) => ord(x, 'o' + k)) },
+        { t: 'write', h: 'C　日本語を英語の質問文にしよう', grow: true, items: pick(['what', 'who', 'when', 'where', 'why']).map(i => ({ q: i.exJa, a: E(i.ex) })) },
+      ] },
+    { no: 2, title: 'What の仲間（What＋名詞）', sc: [4, 4], color: '#ff7a3d',
+      p1: [
+        { t: 'memo', h: '① 動画を見ながら（　）をうめよう', lines: [
+          `${E('What')}＋{名詞} で「何の～」「どんな～」になる。`,
+          `${E('what time')}「{何時}」　${E('what day')}「{何曜日}」　${E("what's the date")}「{何月何日}」`,
+          `${E('what color')}「{何色}」　${E('what kind of')} ～「{どんな種類の}～」`,
+          `${E('what sport')}「{何のスポーツ}」　${E('what subject')}「{何の教科}」`,
+          `質問するときは ${E('{What time}')} is it? のように、かたまりごと {文の先頭} へ。`,
+        ] },
+        { t: 'pics', h: '② イラストを見て、日本語に合う疑問詞句を英語で書こう', cols: 5, cells: ITEMS.filter(i => i.g.k === 'what' && i.en !== 'what').map(i => pic(i, 'ja')) },
+        copy(['what time', 'what kind of ～', 'what subject']),
+      ],
+      p2: prac(ITEMS.filter(i => i.g.k === 'what'), 'l2') },
+    { no: 3, title: 'How の仲間（How＋形容詞・副詞）', sc: [5, 5], color: '#14a3b8',
+      p1: [
+        { t: 'memo', h: '① 動画を見ながら（　）をうめよう', lines: [
+          `${E('How')} は「{どう}」。後ろに {形容詞} や {副詞} がつくと「{どれくらい}～」になる。`,
+          `${E('how many')}「{いくつ}」（数）　${E('how much')}「{いくら}」（値段・量）　${E('how old')}「{何歳}」`,
+          `${E('how long')}「{どれくらいの間}」　${E('how far')}「{どれくらい遠い}」`,
+          `${E('how often')}「{どれくらいの頻度}」　${E('how tall')}「{どれくらいの高さ}」`,
+          `${E('How about')} ～? は「～はどう？」と {提案} するときに使う。`,
+        ] },
+        { t: 'pics', h: '② イラストを見て、日本語に合う疑問詞句を英語で書こう', cols: 5, cells: ITEMS.filter(i => i.g.k === 'how' && i.en !== 'how（方法）').map(i => pic(i, 'ja')) },
+        copy(['how many', 'how much', 'how often']),
+      ],
+      p2: prac(ITEMS.filter(i => i.g.k === 'how'), 'l3') },
+    { no: 4, title: 'Who・Whose・Which・When・Where・Why', sc: [6, 7], color: '#3f5bd9',
+      p1: [
+        { t: 'memo', h: '① 動画を見ながら（　）をうめよう', lines: [
+          `${E('Who')} は「{誰}」。${E('Whose')} は「{誰の（もの）}」で、${E('Whose bag')} なら「{誰のかばん}」。`,
+          `${E('Which')} は「{どちら}」。${E('Which bus')} なら「{どのバス}」と、{選ぶ} ときに使う。`,
+          `${E('When')} は「{いつ}」、${E('Where')} は「{どこ}」。${E('Where are you from?')} は「{出身はどこ}？」`,
+          `${E('Why')} は「{なぜ}」。答えは ${E('{Because}')} ～ で言う。`,
+          `${E("Why don't you")} ～? は「{～したらどう}？」という {提案}。`,
+        ] },
+        { t: 'pics', h: '② イラストを見て、日本語に合う疑問詞（句）を英語で書こう', cols: 5, cells: ITEMS.filter(i => ['who', 'which', 'when', 'where', 'why'].includes(i.g.k) && !['when do you ～?', 'who ＋動詞', 'which one', 'where ～ go', "why don't we ～?"].includes(i.en)).map(i => pic(i, 'ja')) },
+        copy(['whose ＋名詞', 'which ＋名詞', "why don't you ～?"]),
+      ],
+      p2: prac(ITEMS.filter(i => ['who', 'which', 'when', 'where', 'why'].includes(i.g.k)), 'l4') },
+    { no: 5, title: 'イラスト・状況から質問を作る', sc: [8, 9], color: '#8e5bd6',
+      p1: [
+        { t: 'memo', h: '① 動画を見ながら（　）をうめよう', lines: [
+          `イラストを見たら、すぐに {疑問詞句} が言えるようにする。時計なら → ${E('{What time}')}！`,
+          `ケーキとろうそくなら → ${E('{How old}')}！　日本語を通さず、{イメージ} と英語を直接つなぐ。`,
+          `相手が ${E("It's 2,000 yen.")} と答えた → 値段をたずねるので ${E('{How much}')} is this T-shirt?`,
+          `${E("It's under the table.")} と答えた → 場所をたずねる ${E('{Where}')} is the cat?　答えの文から {逆算} しよう。`,
+        ] },
+        { t: 'pics', h: '② イラストを見て、＿＿に入る疑問詞句を書こう（3秒で言えたら合格）', cols: 5, cells: pick(['what time', 'how old', 'how many', 'which ＋名詞', 'what color', 'how far', 'whose ＋名詞', 'how often', 'what sport', 'where ～ from']).map(i => pic(i, 'cloze')) },
+        copy(['how much', 'where'], '③ 答えから逆算した質問を書き写して、声に出そう'),
+      ],
+      p2: [
+        { t: 'choice', h: 'A　🗣の答えになる質問を選んで○をつけよう', items: [0, 2, 5, 8, 9].map(k => { const s = SIT[k]; return { q: `🗣 ${E(s.said)}`, opts: PRINT.mix([s.q, ...PRINT.mix(SIT.filter(x => x !== s), 'd' + k).slice(0, 2).map(x => x.q)], 'c' + k).map(E), a: E(s.q) }; }) },
+        { t: 'pics', h: 'B　イラストと🗣の答えを見て、その答えになる質問を英語で書こう', cols: 4, cells: [1, 4, 6, 7, 10, 13, 14, 19].map(k => SIT[k]).map(s => ({ img: ICON(s.ic), hint: `🗣 ${E('“' + s.said + '”')}`, a: `<span class="en" style="font-size:8.5pt">${s.q}</span>` })) },
+      ] },
+    { no: 6, title: '練習・チェックのしかた ＋ まとめテスト', sc: [10, 13], color: '#2fae6b',
+      p1: [
+        { t: 'memo', h: '① 動画を見ながら（　）をうめよう', lines: [
+          'アプリの「練習」タブで STEP 1 から順に進める。STEP 1 は英語を見て {日本語}、STEP 2 は日本語を見て {英語}。',
+          'STEP 3 は {イラスト} を見て疑問詞句を言う。STEP 4 は質問文をまるごと {英訳} する。',
+          'STEP 5 は答えの文と状況から {質問} を自分で作る。どのSTEPも必ず {声に出して} 言う。',
+          '3秒以内にすぐ言えたら {○}、迷ったり遅かったら {△}、言えなかったら {×}。',
+          '{90} 点以上で合格。△と×は「{もう一度}」ボタンで、言えるまでくり返す。',
+          'プリントは答えを {折って} 隠してから書き、終わったら開いて {赤ペン} で丸つけ。',
+        ] },
+        { t: 'record', h: '② 学習の記録（アプリやプリントで練習したら書こう）', rows: ['STEP 1　英→日（1対1）', 'STEP 2　日→英（1対1）', 'STEP 3　イラスト→疑問詞句', 'STEP 4　質問文を英訳', 'STEP 5　状況→質問を作る'] },
+        { t: 'html', h: '③ ペア練習のしかた', html: '<div style="font-size:10pt;line-height:1.8">1人がイラストを指さす → もう1人が <b>3秒以内</b> に疑問詞句を言う → 交代。言えなかったものに✓をつけて、あとで動画とアプリで復習しよう。</div>' },
+      ],
+      p2: [
+        { t: 'write', h: 'A　日本語に合う疑問詞句を英語で書こう（各2点）', cols: 2, items: PRINT.mix(ITEMS, 'test').slice(0, 20).map(i => ({ q: i.ja, a: E(i.en.replace(/（.*）/, '')) })) },
+        { t: 'write', h: 'B　🗣の答えになる質問を英語で書こう（各10点）', grow: true, items: [3, 11, 15, 17, 21, 22].map(k => SIT[k]).map(s => ({ q: `🗣 ${E(s.said)}<br><small style="color:#666">（${s.saidJa}）</small>`, a: E(s.q) })) , rh: 13 },
+      ], tip: '100点満点。80点以上ならOK！×の問題は Lesson にもどって、動画とアプリでくり返そう。' },
+  ].map(L => ({ ...L, book: BOOK }));
+  prints.push(...workbook.map(L => ({ id: 'wb' + L.no, label: `📘 問題集 Lesson ${L.no}　${L.title}`, desc: `解説動画とセットの問題集。1枚目＝動画ノート（動画を見ながら穴うめ）、2枚目＝確認問題。`, render: f => PRINT.wb(L, f) })));
+
   return {
     id: 'wh-question', title: '疑問詞＋疑問詞句マスター', sub: '意味・英語・イラストを一体で覚える　5W1H → 疑問詞句 → 状況で使う',
-    theme: { ac: '#ff7a3d', ac2: '#3f5bd9' }, scenes, renderList, modes, prints,
+    theme: { ac: '#ff7a3d', ac2: '#3f5bd9' }, scenes, renderList, modes, prints, workbook,
     practiceGuide: `<b>STEP 1 → 5</b> の順に進もう。どの練習も <b>①声に出して言う → ②「答えを見る」→ ③○△×で自己採点</b>。<br>90点以上で次のSTEPへ。△×は自動で記録されるので「苦手だけ」で復習できます。`
   };
 })();

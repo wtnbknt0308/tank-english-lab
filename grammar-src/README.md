@@ -18,3 +18,9 @@ node grammar-src/record.js        # MP4を作り直す（再生と同じ時間�
 
 項目を追加・変更するときは `wh.js` または `prep.js` の配列を編集し、`build.py` を実行してください。
 動画の字幕・場面は、同じファイルの `scenes` 配列にあります。
+
+## 問題集（解説動画とセット）
+- `workbooks/疑問詞句問題集_生徒用.pdf` ／ `_解答.pdf`、`workbooks/前置詞問題集_生徒用.pdf` ／ `_解答.pdf`
+- 各 Lesson は A4 2枚：1枚目＝動画ノート（対応する場面・時刻つき、穴うめ＋イラスト＋書き写し）、2枚目＝確認問題。Lesson 6 はまとめテスト（100点）と学習記録。
+- アプリの「プリント」タブで Lesson ごとに印刷可。「解説動画」タブの「問題集との対応」ボタンで該当場面から再生。
+- データは `wh.js` / `prep.js` の `workbook`、レイアウトは `engine.js` の `PRINT.wb`。PDF は `node grammar-src/export-pdf.js` で再出力。

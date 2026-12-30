@@ -22,6 +22,44 @@ const PRINT = {
     if (fmt === 'key') h += pages.map((cs, pi) => `<div class="page">${PRINT.head(title + '【解答】', ins.sub)}${g(cs, pi * per, true)}</div>`).join('');
     return h;
   }
+  ,
+  // ---- video-linked workbook (問題集): each lesson = exactly 2 A4 pages ----
+  seed(str) { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) >>> 0; return () => ((h = (h * 1103515245 + 12345) >>> 0) / 4294967296); },
+  mix(a, key) { const r = PRINT.seed(key), b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; },
+  bl(s, show) {
+    return String(s).replace(/\{([^}]+)\}/g, (_, a) => { const w = [...a.replace(/<[^>]+>/g, '')].reduce((n, c) => n + (/[\x00-\x7f]/.test(c) ? .58 : 1.05), 0);
+      return `<span class="bl${show ? '' : ' h'}" style="min-width:${(Math.max(2.6, w) + 1.4).toFixed(1)}em">${a}</span>`; });
+  },
+  vlink(sc) {
+    const st = []; let t = 0; APP.scenes.forEach(s => { st.push(t); t += s.d; });
+    const f = x => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`, [a, b] = sc;
+    return { range: a === b ? `場面 ${a + 1}` : `場面 ${a + 1}〜${b + 1}`, time: `${f(st[a])}〜${f(st[b] + APP.scenes[b].d)}`, names: APP.scenes.slice(a, b + 1).map((s, i) => `<span class="ch">${a + i + 1}</span>${s.t}`).join('　') };
+  },
+  block(b, show, n0) {
+    const H = b.h ? `<h3>${b.h}</h3>` : '';
+    const st = b.grow ? ' grow' : '';
+    if (b.t === 'memo') return `<div class="sec${st}">${H}<ol class="memo">${b.lines.map(l => `<li>${PRINT.bl(l, show)}</li>`).join('')}</ol></div>`;
+    if (b.t === 'pics') return `<div class="sec${st}">${H}<div class="pg wbp" style="grid-template-columns:repeat(${b.cols || 5},1fr)">${b.cells.map((c, i) => `<div class="c"><div class="n">${i + 1}</div>${c.img}${c.hint ? `<div class="hn">${c.hint}</div>` : ''}<div class="ln">${show ? c.a : ''}</div></div>`).join('')}</div></div>`;
+    if (b.t === 'choice') return `<div class="sec${st}">${H}<div class="chs" style="grid-template-columns:repeat(${b.cols || 1},1fr)">${b.items.map((it, i) => `<div class="chq"><span class="no">${i + 1}</span><span>${it.q}　（ ${it.opts.map(o => `<span class="opt${show && o === it.a ? ' ok' : ''}">${o}</span>`).join(' ・ ')} ）${it.after ? `<span class="en">${it.after}</span>` : ''}</span></div>`).join('')}</div></div>`;
+    if (b.t === 'write') return `<div class="sec${st}">${H}<div class="wq ${b.cls || ''}" style="grid-template-columns:repeat(${b.cols || 1},1fr)">${b.items.map((it, i) => `<div class="wr" style="${b.rh ? `min-height:${b.rh}mm` : ''}"><span class="no">${i + 1}</span><span class="q">${it.q}</span><span class="w">${show ? it.a : ''}</span></div>`).join('')}</div></div>`;
+    if (b.t === 'record') return `<div class="sec${st}">${H}<table class="rec"><tr><th></th>${['1回目', '2回目', '3回目'].map(x => `<th>${x}<br><small>月/日・点数</small></th>`).join('')}<th>合格<br><small>90点〜</small></th></tr>${b.rows.map(r => `<tr><td class="l">${r}</td><td>／　　点</td><td>／　　点</td><td>／　　点</td><td class="ok">☆</td></tr>`).join('')}</table></div>`;
+    if (b.t === 'copy') return `<div class="sec grow">${H}<div class="cpy">${b.lines.map(l => `<div>${l}</div>`).join('')}</div><div class="rule"></div></div>`;
+    if (b.t === 'html') return `<div class="sec${st}">${H}${b.html}</div>`;
+    return '';
+  },
+  count(bs) { return bs.reduce((n, b) => n + (b.t === 'pics' ? b.cells.length : ['choice', 'write'].includes(b.t) ? b.items.length : b.t === 'memo' ? (b.lines.join('').match(/\{/g) || []).length : 0), 0); },
+  wb(L, fmt) {
+    const v = PRINT.vlink(L.sc), c = L.color || 'var(--ac)';
+    const pg = (show, two) => {
+      const bs = two ? L.p2 : L.p1, n = PRINT.count(bs);
+      const band = `<div class="wbh"><span class="lno">Lesson ${L.no}</span><span class="tt">${L.title}${two ? '　<small>確認問題</small>' : '　<small>動画ノート</small>'}</span>${show ? '<span class="akey">解答</span>' : ''}</div>`;
+      const vb = two ? `<div class="vbadge"><span>💡 <b>わからなかったら</b> 解説動画の <b>${v.range}</b>（${v.time}）をもう一度見よう。　自己採点：○＝すぐできた　△＝迷った　×＝できなかった</span></div>`
+        : `<div class="vbadge"><b class="pl">▶</b><div><b>解説動画を見ながら書きこもう</b>　${v.range}（${v.time}）<br><span class="nm2">${v.names}</span></div><div class="cb">□ 1回目<br>□ 2回目</div></div>`;
+      return `<div class="page wb" style="--wc:${c}">${PRINT.head(L.book, two ? '動画で学んだことを確認しよう' : '動画を見る → 書きこむ → 声に出す')}${band}${vb}${bs.map(b => PRINT.block(b, show)).join('')}<div class="wbf"><span>${two ? (L.tip || '×の問題は動画をもう一度見てから解き直そう。') : '書きこんだら、ノートを見ないで声に出して言ってみよう。'}</span><span class="sc2">○　　／ ${n}</span></div></div>`;
+    };
+    const pages = show => pg(show, false) + pg(show, true);
+    return fmt === 'ans' ? pages(true) : fmt === 'key' ? pages(false) + pages(true) : pages(false);
+  }
 };
 
 (() => {
@@ -76,6 +114,7 @@ const PRINT = {
      <div class="vctl"><button id="vplay">▶ 再生</button><button id="vprev">⏮</button><button id="vnext">⏭</button><button id="vre">↺ 最初から</button>
        <button id="vnar" title="ブラウザの音声で読み上げ">🔊 ナレーション</button><button id="vcap" class="on">字幕</button><button id="vfull">⛶ 全画面</button><span class="time" id="vtime"></span></div>
      <div class="chapters" id="chapters"></div>
+     ${APP.workbook ? `<div class="wblinks"><b>📘 問題集との対応</b>（ボタンでその場面から再生 → 見終わったら問題集の Lesson を解こう）<div>${APP.workbook.map(L => `<button data-s="${L.sc[0]}">L${L.no} ${L.title}<small>場面${L.sc[0] + 1}${L.sc[1] > L.sc[0] ? '〜' + (L.sc[1] + 1) : ''}</small></button>`).join('')}</div></div>` : ''}
      <p class="note vnote">💡 <b>ナレーション</b>をONにすると、ブラウザの音声で字幕を読み上げます（日本語は日本語音声、英語は英語音声）。<br>
      ⌨ スペース：再生/一時停止 ・ ← →：前/次の場面。 同じ動画のMP4版は <b>videos/${APP.id}-explainer.mp4</b>（字幕入り・無音）にあります。</p>
    </section>
@@ -162,6 +201,7 @@ const PRINT = {
   function f2(x) { return `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`; }
   $('#vprog').innerHTML += SC.map((s, i) => s.t && i ? `<s style="left:${startAt[i] / total * 100}%"></s>` : '').join('');
   document.querySelectorAll('#chapters button').forEach(b => b.onclick = () => { V.show(+b.dataset.i); V.play(); });
+  document.querySelectorAll('.wblinks button').forEach(b => b.onclick = () => { V.show(+b.dataset.s); V.play(); });
   $('#vprog').onclick = e => { const r = e.currentTarget.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width * total; let k = 0; startAt.forEach((s, i) => { if (x >= s) k = i; }); V.show(k); V.play(); };
   $('#vplay').onclick = () => V.playing ? V.pause() : V.play();
   $('#vprev').onclick = () => { V.show(V.i - 1); if (V.playing) V.play(); };

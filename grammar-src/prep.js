@@ -221,9 +221,125 @@ const APP = (() => {
       render: f => PRINT.fold('STEP5 日本語→前置詞句', ins('日本語を英語の前置詞句に直そう。前置詞から書き始める！'), PH.map(p => ({ q: p.ja, a: `<span class="en">${p.en}</span>` })), f, 21) },
   ];
 
+  /* --- video-linked workbook (問題集) --- */
+  const BOOK = '前置詞・前置詞句 問題集';
+  const E = s => `<span class="en">${s}</span>`;
+  const PR = (g, ens) => ens.map(e => PREPS.find(p => p.g === g && p.en === e));
+  const phOf = ens => PH.filter(h => ens.includes(h.p));
+  const phByS = ks => ks.map(k => PH.find(h => h.s === k));
+  const dia = ps => ps.map(p => ({ img: D[p.d](), hint: p.img, a: E(p.en) }));
+  const phPic = hs => hs.map(h => ({ img: S[h.s](), hint: h.ja, a: `<span class="en" style="font-size:9pt">${h.en}</span>` }));
+  const copy = hs => ({ t: 'copy', h: '③ 前置詞句を書き写して、イラストを思い浮かべながら声に出そう', lines: [hs.map(h => `${E(h.en)} <small>${h.ja}</small>`).join('　/　')] });
+  const ALL = PREPS.map(p => p.en).filter((x, i, a) => a.indexOf(x) === i);
+  const chP = (hs, pool, key) => hs.filter(h => h.en.startsWith(h.p + ' ')).map((h, k) => ({ q: `${h.ja}　→`, opts: PRINT.mix([h.p, ...PRINT.mix(pool.filter(x => x !== h.p), key + k).slice(0, 2)], key + 'o' + k).map(E), a: E(h.p), rest: h.en.slice(h.p.length) })).map(c => ({ ...c, tail: c.rest }));
+  const prac = (ps, hs, key, pool) => {
+    const a = PRINT.mix(ps, key).slice(0, 10), b = PRINT.mix(hs, key + 'b').slice(0, 6), c = PRINT.mix(hs, key + 'c').slice(0, 5);
+    return [
+      { t: 'write', h: 'A　1対1で言いかえよう（英語 ⇄ 日本語）', cols: 2, items: a.map((p, k) => k % 2 ? { q: p.ja, a: E(p.en) } : { q: E(p.en), a: p.ja }) },
+      { t: 'choice', h: 'B　日本語に合う前置詞を選んで○をつけよう', items: chP(b, pool || ps.map(p => p.en), key).map(c => ({ q: c.q, opts: c.opts, a: c.a, after: c.tail })) },
+      { t: 'pics', h: 'C　イラストを見て、前置詞句を英語で書こう（3秒で言えたら合格）', cols: 5, cells: phPic(c) },
+    ];
+  };
+  const PLACE = PREPS.filter(p => p.g === 'place'), MOVE = PREPS.filter(p => p.g === 'move'), TIME = PREPS.filter(p => p.g === 'time');
+  const L2 = PR('place', ['in', 'on', 'at', 'under', 'over', 'above', 'below']), L3 = PR('place', ['by', 'near', 'next to', 'between', 'among', 'behind', 'in front of', 'around', 'against']);
+  const placePH = ens => PH.filter(h => ens.includes(h.p) && !TIME.some(t => t.d === h.s) && !['into', 'onto', 'out of', 'off', 'past', 'across', 'through', 'along', 'up', 'down', 'toward', 'from / to'].includes(h.p) && !['overriver', 'overfence', 'underbridge', 'aroundtree'].includes(h.s));
+  const workbook = [
+    { no: 1, title: '前置詞とは・語順は日本語と逆', sc: [1, 2], color: '#14a3b8',
+      p1: [
+        { t: 'memo', h: '① 動画を見ながら（　）をうめよう', lines: [
+          '前置詞は、{名詞} の前に置く言葉。',
+          `${E('on')} と ${E('the desk')} を合わせると ${E('{on the desk}')}。「{机の上に}」という意味のかたまりになる。`,
+          'この「前置詞＋名詞」のかたまりを {前置詞句} という。{場所}・{動き}・{時} をあらわす。',
+          '日本語では「机の 上に」と、「上に」が {後ろ} に来る。',
+          `英語では ${E('on the desk')}。{前置詞} が前に来る。`,
+          'だから英語にするときは、{前置詞から} 言い始めるのがコツ。',
+        ] },
+        { t: 'pics', h: '② イラストを見て、日本語に合う前置詞句を英語で書こう', cols: 5, cells: phPic(phByS(['inbox', 'ondesk', 'undertable', 'onwall', 'atbusstop'])) },
+        copy(phByS(['inbox', 'ondesk', 'undertable'])),
+      ],
+      p2: [
+        { t: 'choice', h: 'A　正しい語順の英語を選んで○をつけよう', items: phByS(['inbox', 'ondesk', 'undertable', 'nearstation', 'bywindow', 'inpark']).map((h, k) => { const [p, ...r] = [h.p, h.en.slice(h.p.length + 1)]; const bad = E(`${r} ${p}`), good = E(h.en); return { q: h.ja, opts: k % 2 ? [bad, good] : [good, bad], a: good }; }) },
+        { t: 'write', h: 'B　日本語を前置詞句にしよう（前置詞から書き始める！）', cols: 2, items: phByS(['behinddoor', 'infrontschool', 'nexttodoor', 'insky', 'onbench', 'against', 'between', 'among']).map(h => ({ q: h.ja, a: E(h.en) })) },
+        { t: 'write', h: 'C　英語の前置詞句を日本語にしよう', cols: 2, grow: true, items: phByS(['aboveclouds', 'topmountain', 'onwall', 'atbusstop', 'underbridge', 'bywindow']).map(h => ({ q: E(h.en), a: h.ja })) },
+      ] },
+    { no: 2, title: 'in・on・at と 上・下', sc: [3, 4], color: '#14a3b8',
+      p1: [
+        { t: 'memo', h: '① 動画を見ながら（　）をうめよう', lines: [
+          '箱は {名詞}（基準）、ボールは {もの}。位置関係でイメージする。',
+          `${E('in')} は「{囲まれた中}」。${E('on')} は「{くっついている}」。壁にくっついていても ${E('on')}。`,
+          `${E('at')} は「ここ」という {1点}。${E('at the bus stop')}「{バス停で}」。`,
+          `${E('under')} は「{真下}」（おおわれて）。${E('over')} は「上を {おおう弧}」。越えていくときにも使う。`,
+          `${E('above')} は「{離れて上の方}」、${E('below')} は「{離れて下の方}」。`,
+        ] },
+        { t: 'pics', h: '② イメージ図を見て、前置詞を英語で書こう', cols: 4, cells: dia(L2) },
+        copy(phByS(['inbox', 'onwall', 'atbusstop', 'aboveclouds'])),
+      ],
+      p2: prac(L2, placePH(['in', 'on', 'at', 'under', 'over', 'above']).concat(phByS(['underbridge', 'overriver'])), 'p2', ['in', 'on', 'at', 'under', 'over', 'above', 'below']) },
+    { no: 3, title: 'そば・間・前後', sc: [5, 5], color: '#14a3b8',
+      p1: [
+        { t: 'memo', h: '① 動画を見ながら（　）をうめよう', lines: [
+          `${E('by')} は「{すぐそば}」、${E('near')} は「{少し離れて近く}」、${E('next to')} は「{となり}」。`,
+          `${E('between')} は「{2つの間}」、${E('among')} は「{3つ以上の中}」。`,
+          `${E('behind')} は「{後ろ}」、${E('in front of')} は「{前}」、${E('around')} は「{ぐるりと周り}」。`,
+          `${E('against')} は「{もたれて}」。押しつける・寄りかかるイメージ。`,
+        ] },
+        { t: 'pics', h: '② イメージ図を見て、前置詞を英語で書こう', cols: 5, cells: dia(L3) },
+        copy(phByS(['between', 'among', 'behinddoor', 'infrontschool'])),
+      ],
+      p2: prac(L3, placePH(['by', 'near', 'next to', 'between', 'among', 'behind', 'in front of', 'against']).concat(phByS(['aroundtree'])), 'p3') },
+    { no: 4, title: '動きの前置詞', sc: [6, 7], color: '#ff7a3d',
+      p1: [
+        { t: 'memo', h: '① 動画を見ながら（　）をうめよう', lines: [
+          `${E('into')} は「{外から中へ}」、${E('out of')} は「{中から外へ}」。`,
+          `${E('onto')} は「動いて {上にのる}」、${E('off')} は「くっついていた所から {離れる}」。`,
+          `${E('up')} は「{上へ}」、${E('down')} は「{下へ}」。${E('across')} は「平面を {こちらから向こうへ}」。`,
+          `${E('through')} は「中を {通り抜けて}」、${E('along')} は「細長いものに {沿って}」。`,
+          `${E('from')} は「{スタート}」、${E('to')} は「{ゴール}」、${E('toward')} は「{方向だけ}」（着かなくてもOK）。`,
+        ] },
+        { t: 'pics', h: '② イメージ図を見て、前置詞を英語で書こう', cols: 5, cells: dia(MOVE).slice(0, 10) },
+        copy(phByS(['intoroom', 'acrossstreet', 'throughtunnel', 'towardsea'])),
+      ],
+      p2: prac(MOVE, PH.filter(h => MOVE.some(m => m.en === h.p) || h.p === 'from / to'), 'p4') },
+    { no: 5, title: '時の前置詞 ＋ イラストから瞬時に英語', sc: [8, 9], color: '#2fae6b',
+      p1: [
+        { t: 'memo', h: '① 動画を見ながら（　）をうめよう', lines: [
+          `時にも同じイメージが使える。${E('at')} は時の {1点} で「{7時に}」→ ${E('{at} seven')}`,
+          `${E('on')} は特定の {1日} で「日曜日に」→ ${E('{on} Sunday')}。${E('in')} は長い {期間} の中で「7月に」→ ${E('{in} July')}`,
+          `小さい順に ${E('{at}')} → ${E('{on}')} → ${E('{in}')} と覚える。`,
+          'イラストを見たら、{3秒} 以内に前置詞句を言う。ネコがテーブルの下に → <span class="en">{under the table}</span>！',
+          '人が通りを横切っている → <span class="en">{across the street}</span>！　日本語に直さず、{イメージ} から直接英語を出す。',
+        ] },
+        { t: 'pics', h: '② イメージ図を見て、前置詞を英語で書こう', cols: 6, cells: dia(TIME) },
+        copy(phByS(['tat', 'ton', 'tin', 'beforedinner', 'duringvacation'])),
+      ],
+      p2: [
+        { t: 'write', h: 'A　1対1で言いかえよう（英語 ⇄ 日本語）', cols: 2, items: TIME.map((p, k) => k % 2 ? { q: p.ja, a: E(p.en) } : { q: E(p.en), a: p.ja }) },
+        { t: 'choice', h: 'B　日本語に合う前置詞を選んで○をつけよう', items: chP(phOf(['at', 'on', 'in', 'before', 'after', 'during']).filter(h => TIME.some(t => t.d === h.s) || ['beforedinner', 'afterschool', 'duringvacation'].includes(h.s)), ['at', 'on', 'in', 'before', 'after', 'during'], 'p5').map(c => ({ q: c.q, opts: c.opts, a: c.a, after: c.tail })) },
+        { t: 'pics', h: 'C　瞬間英作：イラストを見て、3秒で前置詞句を言ってから書こう', cols: 5, cells: phPic(phByS(['undertable', 'acrossstreet', 'outofcar', 'upstairs', 'alongriver', 'pastshop', 'overfence', 'ontotable', 'nearstation', 'afterschool'])) },
+      ] },
+    { no: 6, title: '練習・チェックのしかた ＋ まとめテスト', sc: [10, 13], color: '#8e5bd6',
+      p1: [
+        { t: 'memo', h: '① 動画を見ながら（　）をうめよう', lines: [
+          'アプリの「練習」タブで STEP 1 から順に進める。STEP 1 と 2 は、前置詞と日本語の {1対1}。',
+          'STEP 3 は {イメージ図} を見て前置詞を言う。STEP 4 はイラストを見て {3秒} 以内に前置詞句を言う「{瞬間英作}」。',
+          'STEP 5 は {日本語} を見て前置詞句を言う。どのSTEPも、必ず {声に出す}。',
+          '3秒以内に言えたら {○}、答えが出てから言えたら {△}、言えなかったら {×}。',
+          '{90} 点以上で合格。合格したら、答えの表示を {2秒} にしてもっと速く。',
+          'プリントは、ページ下の答えを点線で {折って} 隠す。終わったら開いて {赤ペン} で丸つけ。',
+        ] },
+        { t: 'record', h: '② 学習の記録（アプリやプリントで練習したら書こう）', rows: ['STEP 1　前置詞 英→日', 'STEP 2　前置詞 日→英', 'STEP 3　イメージ図→前置詞', 'STEP 4　イラスト→前置詞句', 'STEP 5　日本語→前置詞句'] },
+        { t: 'html', h: '③ ペア練習のしかた', html: '<div style="font-size:10pt;line-height:1.8">1人がイラストを指さす → もう1人が <b>3秒以内</b> に前置詞句を言う → 交代。言えなかったものに✓をつけて、あとで一覧のイメージ図と動画で復習しよう。</div>' },
+      ],
+      p2: [
+        { t: 'write', h: 'A　日本語に合う前置詞を英語で書こう（各2点）', cols: 2, items: PRINT.mix(PREPS.filter(p => p.g !== 'time'), 'test').slice(0, 17).concat(TIME.slice(0, 3)).map(p => ({ q: `${p.ja}${p.g === 'time' ? '　<small>（時）</small>' : ''}`, a: E(p.en) })) },
+        { t: 'pics', h: 'B　イラストを見て、前置詞句を英語で書こう（各6点）', cols: 5, cells: phPic(PRINT.mix(PH, 'test2').slice(0, 10)) },
+      ], tip: '100点満点。80点以上ならOK！×の問題は Lesson にもどって、動画とアプリでくり返そう。' },
+  ].map(L => ({ ...L, book: BOOK }));
+  prints.push(...workbook.map(L => ({ id: 'wb' + L.no, label: `📘 問題集 Lesson ${L.no}　${L.title}`, desc: '解説動画とセットの問題集。1枚目＝動画ノート（動画を見ながら穴うめ）、2枚目＝確認問題。', render: f => PRINT.wb(L, f) })));
+
   return {
     id: 'preposition', title: '前置詞イメージマスター', sub: '前置詞のイメージ → 前置詞句 → イラストを見て瞬時に英語',
-    theme: { ac: '#14a3b8', ac2: '#ff7a3d' }, scenes, renderList, modes, prints,
+    theme: { ac: '#14a3b8', ac2: '#ff7a3d' }, scenes, renderList, modes, prints, workbook,
     practiceGuide: `<b>STEP 1 → 5</b> の順に進もう。どの練習も <b>①声に出して言う → ②「答えを見る」→ ③○△×で自己採点</b>。<br>STEP 3・4 は<b>3秒で答えが自動表示</b>（瞬間英作）。答えが出る前に言えたら○。90点以上で次のSTEPへ。`
   };
 })();
